@@ -1,727 +1,1901 @@
+```html
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>СтройРент — Аренда спецтехники и оборудования</title>
-    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <style>
-        :root {
-            --primary: #FFB703;
-            --primary-dark: #FB8500;
-            --dark: #023047;
-            --light: #F8F9FA;
-            --gray: #6C757D;
-            --light-gray: #E9ECEF;
-            --danger: #D90429;
-            --success: #2A9D8F;
-            --transition: all 0.3s ease;
-        }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KRONOS ESTATES — Архитектурные виллы, коттеджи и резиденции</title>
 
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
 
-        body {
-            font-family: 'Montserrat', sans-serif;
-            background-color: var(--light);
-            color: #333;
-            line-height: 1.6;
-        }
+  <style>
+    :root {
+      --bg-base: #07080d;
+      --bg-surface: #0d1018;
+      --bg-glass: rgba(13, 16, 25, 0.76);
+      --gold: #d4af6a;
+      --gold-soft: rgba(212, 175, 106, 0.24);
+      --moon: #94b4d8;
+      --moon-soft: rgba(148, 180, 216, 0.22);
+      --warm-window: #ffd38a;
+      --text-primary: #f6f7fb;
+      --text-secondary: #c5cedd;
+      --text-muted: #8b95a7;
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --border-gold: rgba(212, 175, 106, 0.36);
+      --ease-architectural: cubic-bezier(0.22, 1, 0.36, 1);
+      --font-serif: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+      --font-sans: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
 
-        /* Header */
-        header {
-            background-color: var(--dark);
-            color: white;
-            padding: 1rem 2rem;
-            position: sticky;
-            top: 0;
-            z-index: 100;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-        }
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
 
-        .nav-container {
-            max-width: 1200px;
-            margin: 0 auto;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+    }
 
-        .logo {
-            font-size: 1.5rem;
-            font-weight: 800;
-            color: white;
-            text-decoration: none;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: var(--font-sans);
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      overflow-x: hidden;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
 
-        .logo span {
-            color: var(--primary);
-        }
+    ::selection {
+      background: rgba(212, 175, 106, 0.28);
+      color: #ffffff;
+    }
 
-        .nav-actions {
-            display: flex;
-            align-items: center;
-            gap: 20px;
-        }
+    /* Кастомный скроллбар */
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #07080d;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: linear-gradient(180deg, rgba(212, 175, 106, 0.55), rgba(148, 180, 216, 0.45));
+      border-radius: 999px;
+    }
 
-        .cart-btn {
-            background: var(--primary);
-            color: var(--dark);
-            border: none;
-            padding: 0.6rem 1.2rem;
-            border-radius: 8px;
-            font-weight: 700;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            transition: var(--transition);
-        }
+    /* Прогресс-бар прокрутки */
+    #scroll-progress-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 2px;
+      width: 0%;
+      z-index: 80;
+      background: linear-gradient(90deg, var(--gold), var(--moon));
+      box-shadow: 0 0 14px rgba(212, 175, 106, 0.55);
+      pointer-events: none;
+    }
 
-        .cart-btn:hover {
-            background: var(--primary-dark);
-            color: white;
-        }
+    /* Мягкий световой отклик за курсором */
+    #cursor-glow {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 400px;
+      height: 400px;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 2;
+      background: radial-gradient(
+        circle,
+        rgba(212, 175, 106, 0.085) 0%,
+        rgba(148, 180, 216, 0.055) 42%,
+        transparent 72%
+      );
+      transform: translate3d(-50%, -50%, 0);
+      will-change: transform;
+      opacity: 0;
+      transition: opacity 0.45s var(--ease-architectural);
+    }
+    @media (hover: hover) and (pointer: fine) {
+      body:hover #cursor-glow {
+        opacity: 1;
+      }
+    }
 
-        .cart-badge {
-            background: var(--danger);
-            color: white;
-            padding: 2px 6px;
-            border-radius: 50%;
-            font-size: 0.8rem;
-        }
+    /* Контейнер */
+    .estate-container {
+      width: 100%;
+      max-width: 1280px;
+      margin-left: auto;
+      margin-right: auto;
+      padding-left: 20px;
+      padding-right: 20px;
+    }
+    @media (min-width: 640px) {
+      .estate-container {
+        padding-left: 32px;
+        padding-right: 32px;
+      }
+    }
 
-        /* Hero */
-        .hero {
-            background: linear-gradient(rgba(2, 48, 71, 0.85), rgba(2, 48, 71, 0.85)), url('https://images.unsplash.com/photo-1581094288338-2314dddb7ece?auto=format&fit=crop&w=1920&q=80') center/cover;
-            color: white;
-            padding: 4rem 2rem;
-            text-align: center;
-        }
+    /* Стеклянные поверхности и карточки */
+    .glass-panel {
+      background: var(--bg-glass);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--border-subtle);
+      box-shadow: 0 22px 60px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
 
-        .hero h1 {
-            font-size: 2.5rem;
-            margin-bottom: 1rem;
-            font-weight: 800;
-        }
+    .estate-card {
+      background: linear-gradient(155deg, rgba(18, 22, 34, 0.82) 0%, rgba(9, 11, 18, 0.94) 100%);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border-subtle);
+      transition: transform 0.45s var(--ease-architectural), border-color 0.35s ease, box-shadow 0.45s ease;
+    }
+    .estate-card:hover {
+      border-color: var(--border-gold);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.72), 0 0 32px rgba(212, 175, 106, 0.1);
+    }
 
-        .hero p {
-            font-size: 1.1rem;
-            max-width: 600px;
-            margin: 0 auto 2rem;
-            color: #E0E0E0;
-        }
+    /* Кнопки с магнитным откликом */
+    .btn-gold {
+      position: relative;
+      overflow: hidden;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(212, 175, 106, 0.65);
+      background: linear-gradient(125deg, #dec084 0%, #c49852 55%, #a57b3d 100%);
+      color: #07080d;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 10px 28px rgba(212, 175, 106, 0.24);
+      transition: transform 0.3s var(--ease-architectural), box-shadow 0.35s ease;
+      will-change: transform;
+    }
+    .btn-gold:hover {
+      box-shadow: 0 14px 36px rgba(212, 175, 106, 0.38);
+    }
+    .btn-gold::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -120%;
+      width: 50%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.48), transparent);
+      transform: skewX(-22deg);
+      transition: left 0.75s var(--ease-architectural);
+    }
+    .btn-gold:hover::after {
+      left: 165%;
+    }
 
-        .search-bar {
-            max-width: 700px;
-            margin: 0 auto;
-            background: white;
-            padding: 10px;
-            border-radius: 12px;
-            display: flex;
-            gap: 10px;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
-        }
+    .btn-outline {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--text-primary);
+      font-weight: 500;
+      cursor: pointer;
+      transition: transform 0.3s var(--ease-architectural), border-color 0.25s ease, background-color 0.25s ease;
+      will-change: transform;
+    }
+    .btn-outline:hover {
+      border-color: var(--moon);
+      background: rgba(148, 180, 216, 0.08);
+    }
 
-        .search-bar input {
-            flex: 1;
-            border: none;
-            padding: 12px 15px;
-            font-size: 1rem;
-            outline: none;
-            font-family: inherit;
-        }
+    /* Кастомные ползунки */
+    input[type="range"].estate-range {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      outline: none;
+      cursor: pointer;
+    }
+    input[type="range"].estate-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--gold);
+      border: 3px solid #07080d;
+      box-shadow: 0 0 12px rgba(212, 175, 106, 0.75);
+      cursor: pointer;
+      transition: transform 0.2s ease, background-color 0.2s ease;
+    }
+    input[type="range"].estate-range::-webkit-slider-thumb:hover {
+      transform: scale(1.14);
+      background: var(--moon);
+    }
+    input[type="range"].estate-range::-moz-range-thumb {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--gold);
+      border: 3px solid #07080d;
+      box-shadow: 0 0 12px rgba(212, 175, 106, 0.75);
+      cursor: pointer;
+    }
 
-        .search-bar button {
-            background: var(--primary);
-            border: none;
-            padding: 0 25px;
-            border-radius: 8px;
-            font-weight: 700;
-            cursor: pointer;
-            transition: var(--transition);
-        }
+    /* Плавное появление секций при прокрутке */
+    .reveal-section {
+      opacity: 0;
+      transform: translateY(26px);
+      transition: opacity 0.85s var(--ease-architectural), transform 0.85s var(--ease-architectural);
+    }
+    .reveal-section.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
 
-        .search-bar button:hover {
-            background: var(--primary-dark);
-            color: white;
-        }
+    /* Индикатор набора текста AI */
+    .ai-typing-dot {
+      animation: aiTyping 1.3s infinite ease-in-out;
+    }
+    .ai-typing-dot:nth-child(2) { animation-delay: 0.16s; }
+    .ai-typing-dot:nth-child(3) { animation-delay: 0.32s; }
+    @keyframes aiTyping {
+      0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; }
+      40% { transform: scale(1); opacity: 1; }
+    }
 
-        /* Main Content */
-        .container {
-            max-width: 1200px;
-            margin: 3rem auto;
-            padding: 0 2rem;
-        }
-
-        .section-title {
-            font-size: 1.8rem;
-            font-weight: 700;
-            margin-bottom: 1.5rem;
-            color: var(--dark);
-        }
-
-        /* Categories Filter */
-        .filters {
-            display: flex;
-            gap: 10px;
-            margin-bottom: 2rem;
-            overflow-x: auto;
-            padding-bottom: 10px;
-        }
-
-        .filter-btn {
-            background: white;
-            border: 1px solid var(--light-gray);
-            padding: 8px 20px;
-            border-radius: 30px;
-            cursor: pointer;
-            font-weight: 600;
-            white-space: nowrap;
-            transition: var(--transition);
-            color: var(--gray);
-        }
-
-        .filter-btn.active, .filter-btn:hover {
-            background: var(--dark);
-            color: white;
-            border-color: var(--dark);
-        }
-
-        /* Catalog Grid */
-        .catalog-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-            gap: 25px;
-        }
-
-        .card {
-            background: white;
-            border-radius: 12px;
-            overflow: hidden;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
-            transition: var(--transition);
-            display: flex;
-            flex-direction: column;
-        }
-
-        .card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
-        }
-
-        .card-img {
-            height: 200px;
-            width: 100%;
-            object-fit: cover;
-            position: relative;
-        }
-
-        .card-tag {
-            position: absolute;
-            top: 15px;
-            left: 15px;
-            background: rgba(2, 48, 71, 0.85);
-            color: white;
-            padding: 4px 10px;
-            border-radius: 6px;
-            font-size: 0.75rem;
-            font-weight: 600;
-        }
-
-        .card-body {
-            padding: 1.5rem;
-            display: flex;
-            flex-direction: column;
-            flex: 1;
-        }
-
-        .card-title {
-            font-size: 1.2rem;
-            font-weight: 700;
-            margin-bottom: 0.5rem;
-            color: var(--dark);
-        }
-
-        .card-specs {
-            list-style: none;
-            margin-bottom: 1.5rem;
-            font-size: 0.9rem;
-            color: var(--gray);
-        }
-
-        .card-specs li {
-            margin-bottom: 4px;
-            display: flex;
-            justify-content: space-between;
-        }
-
-        .card-specs span {
-            font-weight: 600;
-            color: #333;
-        }
-
-        .card-footer {
-            margin-top: auto;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            border-top: 1px solid var(--light-gray);
-            padding-top: 1rem;
-        }
-
-        .price {
-            font-size: 1.25rem;
-            font-weight: 800;
-            color: var(--dark);
-        }
-
-        .price small {
-            font-size: 0.75rem;
-            font-weight: 500;
-            color: var(--gray);
-            display: block;
-        }
-
-        .rent-btn {
-            background: var(--primary);
-            border: none;
-            padding: 8px 16px;
-            border-radius: 6px;
-            font-weight: 700;
-            cursor: pointer;
-            transition: var(--transition);
-        }
-
-        .rent-btn:hover {
-            background: var(--primary-dark);
-            color: white;
-        }
-
-        /* Modal Cart */
-        .modal-overlay {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0,0,0,0.5);
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            z-index: 1000;
-            opacity: 0;
-            visibility: hidden;
-            transition: var(--transition);
-        }
-
-        .modal-overlay.open {
-            opacity: 1;
-            visibility: visible;
-        }
-
-        .modal {
-            background: white;
-            width: 100%;
-            max-width: 600px;
-            border-radius: 12px;
-            padding: 2rem;
-            max-height: 90vh;
-            overflow-y: auto;
-            transform: scale(0.9);
-            transition: var(--transition);
-        }
-
-        .modal-overlay.open .modal {
-            transform: scale(1);
-        }
-
-        .modal-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 1.5rem;
-        }
-
-        .close-modal {
-            background: none;
-            border: none;
-            font-size: 1.5rem;
-            cursor: pointer;
-            color: var(--gray);
-        }
-
-        .cart-item {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 10px 0;
-            border-bottom: 1px solid var(--light-gray);
-        }
-
-        .cart-item-info h4 {
-            font-size: 1rem;
-            color: var(--dark);
-        }
-
-        .cart-item-info p {
-            font-size: 0.85rem;
-            color: var(--gray);
-        }
-
-        .cart-item-controls {
-            display: flex;
-            align-items: center;
-            gap: 15px;
-        }
-
-        .remove-btn {
-            background: none;
-            border: none;
-            color: var(--danger);
-            cursor: pointer;
-            font-size: 1rem;
-        }
-
-        .cart-total {
-            margin-top: 1.5rem;
-            font-size: 1.2rem;
-            font-weight: 700;
-            text-align: right;
-            color: var(--dark);
-        }
-
-        .checkout-form {
-            margin-top: 1.5rem;
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-        }
-
-        .checkout-form input {
-            padding: 10px 15px;
-            border: 1px solid var(--light-gray);
-            border-radius: 6px;
-            font-family: inherit;
-            outline: none;
-        }
-
-        .checkout-btn {
-            background: var(--success);
-            color: white;
-            border: none;
-            padding: 12px;
-            border-radius: 6px;
-            font-weight: 700;
-            cursor: pointer;
-            transition: var(--transition);
-            margin-top: 10px;
-        }
-
-        .checkout-btn:hover {
-            background: #21867a;
-        }
-
-        .empty-cart {
-            text-align: center;
-            color: var(--gray);
-            padding: 2rem 0;
-        }
-
-        /* Responsive */
-        @media (max-width: 768px) {
-            .hero h1 { font-size: 2rem; }
-            .search-bar { flex-direction: column; background: transparent; box-shadow: none; padding: 0; }
-            .search-bar input, .search-bar button { width: 100%; padding: 12px; }
-        }
-    </style>
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+      .reveal-section {
+        opacity: 1 !important;
+        transform: none !important;
+      }
+    }
+  </style>
 </head>
 <body>
 
-    <!-- Header -->
-    <header>
-        <div class="nav-container">
-            <a href="#" class="logo"><i class="fa-solid fa-truck-monster" style="color: var(--primary);"></i> СТРОЙ<span>РЕНТ</span></a>
-            <div class="nav-actions">
-                <button class="cart-btn" onclick="toggleModal(true)">
-                    <i class="fa-solid fa-file-invoice"></i> Заявка
-                    <span class="cart-badge" id="cartCount">0</span>
-                </button>
-            </div>
-        </div>
-    </header>
+  <!-- Верхний индикатор прокрутки -->
+  <div id="scroll-progress-bar"></div>
 
-    <!-- Hero Section -->
-    <section class="hero">
-        <h1>Аренда спецтехники для любых задач</h1>
-        <p>Современный парк надежной техники с оператором и без. Быстрая подача на объект.</p>
-        <div class="search-bar">
-            <input type="text" id="searchInput" placeholder="Поиск по названию техники..." oninput="filterCatalog()">
-            <button onclick="filterCatalog()"><i class="fa-solid fa-search"></i> Найти</button>
+  <!-- Световое свечение за курсором -->
+  <div id="cursor-glow" aria-hidden="true"></div>
+
+  <!-- ===================================================================== -->
+  <!-- 1. УДОБНАЯ НАВИГАЦИЯ                                                  -->
+  <!-- ===================================================================== -->
+  <header style="position: sticky; top: 0; z-index: 50; backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); background: rgba(7, 8, 13, 0.76); border-bottom: 1px solid var(--border-subtle);">
+    <div class="estate-container" style="height: 76px; display: flex; align-items: center; justify-content: space-between; gap: 16px;">
+      <!-- Логотип KRONOS ESTATES -->
+      <a href="#hero" style="text-decoration: none; display: flex; align-items: center; gap: 12px;">
+        <div style="width: 38px; height: 38px; border-radius: 10px; border: 1px solid var(--border-gold); background: rgba(212, 175, 106, 0.09); display: flex; align-items: center; justify-content: center;">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <path d="M3 12L12 5L21 12" stroke="#d4af6a" stroke-width="1.6" stroke-linecap="round" />
+            <path d="M6 10.5V19H18V10.5" stroke="#94b4d8" stroke-width="1.4" />
+            <rect x="10.5" y="13" width="3" height="6" fill="#d4af6a" fill-opacity="0.7" />
+          </svg>
         </div>
+        <div>
+          <div style="font-family: var(--font-serif); font-weight: 700; font-size: 19px; letter-spacing: 0.14em; color: #fff; line-height: 1;">
+            KRONOS <span style="color: var(--gold);">ESTATES</span>
+          </div>
+          <div style="font-family: var(--font-mono); font-size: 9px; letter-spacing: 0.2em; color: var(--text-muted); margin-top: 3px;">
+            VILLAS &amp; RESIDENCES
+          </div>
+        </div>
+      </a>
+
+      <!-- Быстрая навигация -->
+      <nav class="kronos-nav-links" style="display: none; align-items: center; gap: 26px; font-size: 13px; color: var(--text-secondary);">
+        <a href="#formats" class="kronos-anchor" style="color: inherit; text-decoration: none; transition: color 0.2s;">Форматы домов</a>
+        <a href="#catalog" class="kronos-anchor" style="color: inherit; text-decoration: none; transition: color 0.2s;">Каталог</a>
+        <a href="#calculator" class="kronos-anchor" style="color: inherit; text-decoration: none; transition: color 0.2s;">Калькулятор</a>
+        <a href="#ai-advisor" class="kronos-anchor" style="color: inherit; text-decoration: none; transition: color 0.2s;">KRONOS AI</a>
+      </nav>
+      <style>
+        @media (min-width: 820px) {
+          .kronos-nav-links { display: flex !important; }
+        }
+        .kronos-anchor:hover { color: var(--gold) !important; }
+      </style>
+
+      <!-- Правая часть: Переключатель валюты + AI-Ассистент -->
+      <div style="display: flex; align-items: center; gap: 10px;">
+        <div role="group" aria-label="Валюта расчёта" style="display: inline-flex; padding: 3px; border-radius: 999px; background: rgba(255,255,255,0.04); border: 1px solid var(--border-subtle);">
+          <button type="button" id="btn-curr-rub" onclick="changeCurrency('RUB')" style="padding: 5px 10px; border-radius: 999px; border: none; font-family: var(--font-mono); font-size: 11px; font-weight: 700; cursor: pointer; background: var(--gold); color: #07080d; transition: all 0.2s;">
+            ₽
+          </button>
+          <button type="button" id="btn-curr-eur" onclick="changeCurrency('EUR')" style="padding: 5px 10px; border-radius: 999px; border: none; font-family: var(--font-mono); font-size: 11px; font-weight: 700; cursor: pointer; background: transparent; color: var(--text-muted); transition: all 0.2s;">
+            €
+          </button>
+        </div>
+
+        <button type="button" onclick="openAiPanel('header')" class="magnetic-btn btn-gold" style="padding: 10px 18px; font-size: 12px;">
+          <span>KRONOS ESTATE AI</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main style="position: relative; z-index: 5;">
+
+    <!-- =================================================================== -->
+    <!-- 2. HERO-СЦЕНА С ПЛАВНО ПРОЯВЛЯЮЩИМИСЯ КОТТЕДЖАМИ И CANVAS-ФОНОМ  -->
+    <!-- =================================================================== -->
+    <section id="hero" style="position: relative; min-height: calc(100vh - 76px); display: flex; align-items: center; padding: 52px 0 68px; overflow: hidden;">
+      <!-- Архитектурный Canvas-фон: плавно проявляющиеся коттеджи/виллы, тёплые окна, сосны и дымка -->
+      <canvas id="estates-hero-canvas" style="position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none;"></canvas>
+
+      <!-- Градиентная вуаль для безупречной читаемости текста -->
+      <div style="position: absolute; inset: 0; z-index: 1; pointer-events: none; background: radial-gradient(circle at 24% 38%, rgba(7, 8, 13, 0.34) 0%, rgba(7, 8, 13, 0.78) 62%, rgba(7, 8, 13, 0.96) 100%);"></div>
+
+      <div class="estate-container" style="position: relative; z-index: 2; width: 100%;">
+        <div style="max-width: 760px;">
+          <div style="display: inline-flex; align-items: center; gap: 10px; padding: 7px 15px; border-radius: 999px; background: rgba(13, 16, 25, 0.78); backdrop-filter: blur(14px); border: 1px solid var(--border-gold); margin-bottom: 22px;">
+            <span style="width: 7px; height: 7px; border-radius: 50%; background: var(--warm-window); box-shadow: 0 0 10px var(--warm-window);"></span>
+            <span style="font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.14em; color: var(--gold); text-transform: uppercase;">
+              Приватный посёлок и резиденции • Сосновый бор и водная гладь
+            </span>
+          </div>
+
+          <h1 style="margin: 0; font-family: var(--font-serif); font-weight: 600; font-size: clamp(40px, 6.8vw, 82px); line-height: 1.04; letter-spacing: -0.01em;">
+            Загородная архитектура<br />
+            <span style="background: linear-gradient(115deg, #ffffff 15%, var(--gold) 55%, var(--moon) 95%); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
+              тихого статуса и света
+            </span>
+          </h1>
+
+          <p style="margin: 22px 0 30px; max-width: 610px; font-size: clamp(15px, 1.75vw, 18px); color: var(--text-secondary); font-weight: 300;">
+            <strong style="color: #fff; font-weight: 600;">KRONOS ESTATES</strong> объединяет камерные коттеджи среди вековых сосен, панорамные виллы с тёплой подсветкой и клубные резиденции у воды. Подберите дом, рассчитайте покупку и задайте любой вопрос ассистенту <strong style="color: var(--gold); font-weight: 600;">KRONOS ESTATE AI</strong>.
+          </p>
+
+          <div style="display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 42px;">
+            <a href="#catalog" class="magnetic-btn btn-gold" style="padding: 15px 28px; font-size: 14px; text-decoration: none;">
+              <span>Смотреть коттеджи и виллы</span>
+              <span aria-hidden="true">→</span>
+            </a>
+            <button type="button" onclick="openAiPanel('hero')" class="magnetic-btn btn-outline" style="padding: 15px 26px; font-size: 14px;">
+              <span>Подобрать дом с KRONOS AI</span>
+            </button>
+          </div>
+
+          <!-- Ключевые показатели проекта -->
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px;">
+            <div class="glass-panel" style="border-radius: 18px; padding: 16px 18px;">
+              <div style="font-family: var(--font-serif); font-size: 28px; font-weight: 600; color: #fff;">180 – 540 м²</div>
+              <div style="font-size: 12px; color: var(--text-muted); margin-top: 2px;">Площадь домов и вилл</div>
+            </div>
+            <div class="glass-panel" style="border-radius: 18px; padding: 16px 18px;">
+              <div style="font-family: var(--font-serif); font-size: 28px; font-weight: 600; color: var(--gold);">12 – 45 соток</div>
+              <div style="font-size: 12px; color: var(--text-muted); margin-top: 2px;">Приватные лесные участки</div>
+            </div>
+            <div class="glass-panel" style="border-radius: 18px; padding: 16px 18px;">
+              <div style="font-family: var(--font-serif); font-size: 28px; font-weight: 600; color: var(--moon);">100%</div>
+              <div style="font-size: 12px; color: var(--text-muted); margin-top: 2px;">Магистральные коммуникации</div>
+            </div>
+            <div class="glass-panel" style="border-radius: 18px; padding: 16px 18px;">
+              <div style="font-family: var(--font-serif); font-size: 28px; font-weight: 600; color: #fff;">24/7</div>
+              <div style="font-size: 12px; color: var(--text-muted); margin-top: 2px;">Охрана и AI-консьерж</div>
+            </div>
+          </div>
+        </div>
+      </div>
     </section>
 
-    <!-- Main Catalog -->
-    <div class="container">
-        <h2 class="section-title">Каталог оборудования</h2>
-        
-        <!-- Filters -->
-        <div class="filters">
-            <button class="filter-btn active" onclick="setCategory('all', this)">Все категории</button>
-            <button class="filter-btn" onclick="setCategory('excavator', this)">Экскаваторы</button>
-            <button class="filter-btn" onclick="setCategory('crane', this)">Автокраны</button>
-            <button class="filter-btn" onclick="setCategory('loader', this)">Погрузчики</button>
-            <button class="filter-btn" onclick="setCategory('tool', this)">Инструмент</button>
+    <!-- =================================================================== -->
+    <!-- 3. ФОРМАТЫ ДОМОВ И КОТТЕДЖЕЙ (4 ПЕРЕКЛЮЧАЕМЫЕ АРХИТЕКТУРНЫЕ СЦЕНЫ)  -->
+    <!-- =================================================================== -->
+    <section id="formats" style="padding: 88px 0;">
+      <div class="estate-container">
+        <div class="reveal-section" style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 20px; margin-bottom: 34px;">
+          <div>
+            <div style="font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.2em; color: var(--gold); text-transform: uppercase;">
+              Архитектурные концепции
+            </div>
+            <h2 style="margin: 8px 0 0; font-family: var(--font-serif); font-size: clamp(32px, 4.4vw, 52px); font-weight: 600; line-height: 1.08;">
+              Форматы коттеджей и резиденций
+            </h2>
+          </div>
+          <p style="margin: 0; max-width: 430px; font-size: 14px; color: var(--text-muted);">
+            Переключайте формат дома, чтобы плавно изменить архитектурную сцену, планировочные параметры, площадь участка и атмосферу пространства.
+          </p>
         </div>
 
-        <!-- Grid -->
-        <div class="catalog-grid" id="catalogGrid">
-            <!-- Динамически заполняется через JS -->
+        <!-- Кнопки переключения 4 форматов -->
+        <div class="reveal-section" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 24px;" role="tablist" aria-label="Форматы коттеджей и резиденций">
+          <button type="button" data-format="forest-villa" class="format-tab-btn" style="padding: 16px 18px; border-radius: 18px; border: 1px solid var(--gold); background: rgba(212,175,106,0.15); color: #fff; text-align: left; cursor: pointer; transition: all 0.25s ease;">
+            <div style="font-family: var(--font-mono); font-size: 10px; color: var(--gold);">01 / ПРИВАТНОСТЬ В ЛЕСУ</div>
+            <div style="font-size: 14px; font-weight: 600; margin-top: 4px;">Лесная вилла</div>
+          </button>
+
+          <button type="button" data-format="panoramic-cottage" class="format-tab-btn" style="padding: 16px 18px; border-radius: 18px; border: 1px solid var(--border-subtle); background: rgba(255,255,255,0.02); color: var(--text-muted); text-align: left; cursor: pointer; transition: all 0.25s ease;">
+            <div style="font-family: var(--font-mono); font-size: 10px; color: var(--text-muted);">02 / СВЕТ И ПРОСТОР</div>
+            <div style="font-size: 14px; font-weight: 600; margin-top: 4px;">Панорамный коттедж</div>
+          </button>
+
+          <button type="button" data-format="waterfront" class="format-tab-btn" style="padding: 16px 18px; border-radius: 18px; border: 1px solid var(--border-subtle); background: rgba(255,255,255,0.02); color: var(--text-muted); text-align: left; cursor: pointer; transition: all 0.25s ease;">
+            <div style="font-family: var(--font-mono); font-size: 10px; color: var(--text-muted);">03 / ПРИЧАЛ И ТИШИНА</div>
+            <div style="font-size: 14px; font-weight: 600; margin-top: 4px;">Резиденция у воды</div>
+          </button>
+
+          <button type="button" data-format="townhouse" class="format-tab-btn" style="padding: 16px 18px; border-radius: 18px; border: 1px solid var(--border-subtle); background: rgba(255,255,255,0.02); color: var(--text-muted); text-align: left; cursor: pointer; transition: all 0.25s ease;">
+            <div style="font-family: var(--font-mono); font-size: 10px; color: var(--text-muted);">04 / КЛУБНЫЙ ФОРМАТ</div>
+            <div style="font-size: 14px; font-weight: 600; margin-top: 4px;">Пентхаус / таунхаус</div>
+          </button>
         </div>
-    </div>
 
-    <!-- Modal Cart / Request -->
-    <div class="modal-overlay" id="cartModal" onclick="handleOverlayClick(event)">
-        <div class="modal">
-            <div class="modal-header">
-                <h3>Ваша заявка на аренду</h3>
-                <button class="close-modal" onclick="toggleModal(false)">&times;</button>
-            </div>
-            <div id="cartItemsContainer">
-                <!-- Товары в корзине -->
-            </div>
-            <div id="checkoutSection" style="display: none;">
-                <div class="cart-total" id="cartTotal">Итого: 0 ₽</div>
-                <form class="checkout-form" onsubmit="submitOrder(event)">
-                    <input type="text" id="clientName" placeholder="Ваше имя / Компания" required>
-                    <input type="tel" id="clientPhone" placeholder="Номер телефона" required>
-                    <input type="text" id="clientAddress" placeholder="Адрес объекта доставки" required>
-                    <button type="submit" class="checkout-btn">Отправить заявку</button>
-                </form>
-            </div>
+        <!-- Сцена выбранного формата с плавной анимацией -->
+        <div id="format-stage-box" class="estate-card reveal-section" style="border-radius: 28px; padding: 28px; transition: opacity 0.32s ease, transform 0.36s var(--ease-architectural);">
+          <!-- Заполняется через JavaScript -->
         </div>
-    </div>
+      </div>
+    </section>
 
-    <!-- JS Logic -->
-    <script>
-        const machinery = [
-            {
-                id: 1,
-                name: "Гусеничный экскаватор JCB JS220",
-                category: "excavator",
-                specs: { "Мощность": "172 л.с.", "Ковш": "1.1 м³", "Глубина копания": "6.5 м" },
-                price: 24000,
-                img: "https://images.unsplash.com/photo-1579483072260-237e3d5d592a?auto=format&fit=crop&w=600&q=80"
-            },
-            {
-                id: 2,
-                name: "Автокран Ивановец 25 тонн",
-                category: "crane",
-                specs: { "Грузоподъемность": "25 т", "Вылет стрелы": "28 м", "База": "Камаз" },
-                price: 32000,
-                img: "https://images.unsplash.com/photo-1541888946425-d0fbb18f02f2?auto=format&fit=crop&w=600&q=80"
-            },
-            {
-                id: 3,
-                name: "Фронтальный погрузчик SDLG 936",
-                category: "loader",
-                specs: { "Грузоподъемность": "3 т", "Ковш": "1.8 м³", "Масса": "10.7 т" },
-                price: 18500,
-                img: "https://images.unsplash.com/photo-1517581177682-a085bb7ffb15?auto=format&fit=crop&w=600&q=80"
-            },
-            {
-                id: 4,
-                name: "Мини-экскаватор Bobcat E20",
-                category: "excavator",
-                specs: { "Мощность": "13.9 л.с.", "Масса": "1.9 т", "Ширина": "98 см" },
-                price: 12000,
-                img: "https://images.unsplash.com/photo-1581092335397-9583fe92d232?auto=format&fit=crop&w=600&q=80"
-            },
-            {
-                id: 5,
-                name: "Дизельный генератор Atlas Copco",
-                category: "tool",
-                specs: { "Мощность": "100 кВт", "Расход": "18 л/ч", "Исполнение": "Капотное" },
-                price: 6500,
-                img: "https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=600&q=80"
-            },
-            {
-                id: 6,
-                name: "Автокран Liebherr LTM 50 т",
-                category: "crane",
-                specs: { "Грузоподъемность": "50 т", "Вылет стрелы": "40 м", "Шасси": "Вездеход" },
-                price: 55000,
-                img: "https://images.unsplash.com/photo-1508873696983-2df5c920ac2c?auto=format&fit=crop&w=600&q=80"
-            }
-        ];
+    <!-- =================================================================== -->
+    <!-- 4. ИНТЕРАКТИВНЫЙ КАТАЛОГ ЛОТОВ + КАЛЬКУЛЯТОР ПОКУПКИ               -->
+    <!-- =================================================================== -->
+    <section id="catalog" style="padding: 88px 0;">
+      <div class="estate-container">
+        <div class="reveal-section" style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 20px; margin-bottom: 32px;">
+          <div>
+            <div style="font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.2em; color: var(--moon); text-transform: uppercase;">
+              Актуальные предложения
+            </div>
+            <h2 style="margin: 8px 0 0; font-family: var(--font-serif); font-size: clamp(32px, 4.4vw, 52px); font-weight: 600; line-height: 1.08;">
+              Каталог коттеджей и вилл
+            </h2>
+          </div>
 
-        let currentCategory = 'all';
-        let cart = [];
+          <!-- Фильтр по типу лота -->
+          <div style="display: flex; flex-wrap: wrap; gap: 8px;" role="group" aria-label="Фильтр по типу лота">
+            <button type="button" data-cat="ALL" class="catalog-filter-btn" style="padding: 9px 16px; border-radius: 999px; border: 1px solid var(--gold); background: rgba(212,175,106,0.18); color: #fff; font-size: 12px; font-weight: 600; cursor: pointer;">
+              Все
+            </button>
+            <button type="button" data-cat="COTTAGE" class="catalog-filter-btn" style="padding: 9px 16px; border-radius: 999px; border: 1px solid var(--border-subtle); background: rgba(255,255,255,0.03); color: var(--text-muted); font-size: 12px; cursor: pointer;">
+              Коттеджи
+            </button>
+            <button type="button" data-cat="VILLA" class="catalog-filter-btn" style="padding: 9px 16px; border-radius: 999px; border: 1px solid var(--border-subtle); background: rgba(255,255,255,0.03); color: var(--text-muted); font-size: 12px; cursor: pointer;">
+              Виллы
+            </button>
+            <button type="button" data-cat="RESIDENCE" class="catalog-filter-btn" style="padding: 9px 16px; border-radius: 999px; border: 1px solid var(--border-subtle); background: rgba(255,255,255,0.03); color: var(--text-muted); font-size: 12px; cursor: pointer;">
+              Резиденции
+            </button>
+          </div>
+        </div>
 
-        function renderCatalog(items) {
-            const grid = document.getElementById('catalogGrid');
-            grid.innerHTML = '';
+        <!-- Сетка карточек лотов -->
+        <div id="catalog-grid" class="reveal-section" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 20px; margin-bottom: 64px;">
+          <!-- Генерируется через JavaScript -->
+        </div>
 
-            if (items.length === 0) {
-                grid.innerHTML = `<p style="grid-column: 1/-1; text-align: center; color: var(--gray);">Техника не найдена</p>`;
-                return;
-            }
+        <!-- Калькулятор покупки -->
+        <div id="calculator" class="reveal-section" style="scroll-margin-top: 96px;">
+          <div style="margin-bottom: 24px;">
+            <div style="font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.2em; color: var(--gold); text-transform: uppercase;">
+              Финансовый расчёт
+            </div>
+            <h3 style="margin: 6px 0 0; font-family: var(--font-serif); font-size: clamp(28px, 3.8vw, 44px); font-weight: 600;">
+              Калькулятор покупки и рассрочки
+            </h3>
+          </div>
 
-            items.forEach(item => {
-                let specsHtml = '';
-                for (const [key, value] of Object.entries(item.specs)) {
-                    specsHtml += `<li>${key}: <span>${value}</span></li>`;
+          <div class="kronos-calc-layout" style="display: grid; grid-template-columns: 1fr; gap: 24px; align-items: start;">
+            <style>
+              @media (min-width: 980px) {
+                .kronos-calc-layout {
+                  grid-template-columns: 1.1fr 0.9fr !important;
                 }
+              }
+            </style>
 
-                const card = document.createElement('div');
-                card.className = 'card';
-                card.innerHTML = `
-                    <div style="position: relative;">
-                        <img src="${item.img}" alt="${item.name}" class="card-img">
-                        <span class="card-tag">${getCategoryName(item.category)}</span>
-                    </div>
-                    <div class="card-body">
-                        <h3 class="card-title">${item.name}</h3>
-                        <ul class="card-specs">${specsHtml}</ul>
-                        <div class="card-footer">
-                            <div class="price">
-                                ${item.price.toLocaleString()} ₽
-                                <small>за 1 смену (8ч)</small>
-                            </div>
-                            <button class="rent-btn" onclick="addToCart(${item.id})">В смету</button>
-                        </div>
-                    </div>
-                `;
-                grid.appendChild(card);
-            });
-        }
+            <!-- Левая панель управления калькулятором -->
+            <div class="glass-panel" style="border-radius: 26px; padding: 26px;">
+              <!-- Выбор объекта -->
+              <div style="margin-bottom: 20px;">
+                <label for="calc-lot-select" style="display: block; font-size: 12px; color: var(--text-muted); margin-bottom: 8px; font-family: var(--font-mono); text-transform: uppercase; letter-spacing: 0.1em;">
+                  Выберите дом или резиденцию
+                </label>
+                <select id="calc-lot-select" onchange="onCalcLotSelectChange(this.value)" style="width: 100%; padding: 13px 16px; border-radius: 14px; border: 1px solid var(--border-gold); background: #090c14; color: #fff; font-size: 14px; outline: none; cursor: pointer;">
+                  <!-- Опции заполняются через JS -->
+                </select>
+              </div>
 
-        function getCategoryName(cat) {
-            const names = { excavator: 'Экскаватор', crane: 'Автокран', loader: 'Погрузчик', tool: 'Инструмент' };
-            return names[cat] || cat;
-        }
+              <!-- Формат оплаты -->
+              <div style="margin-bottom: 22px;">
+                <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 8px; font-family: var(--font-mono); text-transform: uppercase; letter-spacing: 0.1em;">
+                  Формат оплаты
+                </div>
+                <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 4px; border-radius: 16px; background: rgba(255,255,255,0.03); border: 1px solid var(--border-subtle);">
+                  <button type="button" id="pay-plan-mortgage" onclick="setPaymentPlan('mortgage')" style="padding: 10px 8px; border-radius: 12px; border: none; background: rgba(212,175,106,0.22); color: #fff; font-size: 12px; font-weight: 600; cursor: pointer;">
+                    Ипотека
+                  </button>
+                  <button type="button" id="pay-plan-installment" onclick="setPaymentPlan('installment')" style="padding: 10px 8px; border-radius: 12px; border: none; background: transparent; color: var(--text-muted); font-size: 12px; font-weight: 500; cursor: pointer;">
+                    Рассрочка 0%
+                  </button>
+                  <button type="button" id="pay-plan-full" onclick="setPaymentPlan('full')" style="padding: 10px 8px; border-radius: 12px; border: none; background: transparent; color: var(--text-muted); font-size: 12px; font-weight: 500; cursor: pointer;">
+                    Полная оплата
+                  </button>
+                </div>
+              </div>
 
-        function setCategory(category, btn) {
-            currentCategory = category;
-            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
-            btn.classList.add('active');
-            filterCatalog();
-        }
+              <!-- Ползунок первоначального взноса -->
+              <div id="downpayment-control" style="margin-bottom: 20px;">
+                <div style="display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 8px;">
+                  <span style="color: var(--text-secondary);">Первоначальный взнос</span>
+                  <span style="font-family: var(--font-mono); color: var(--gold); font-weight: 700;">
+                    <span id="calc-dp-pct">30</span>% • <span id="calc-dp-amount">21 600 000 ₽</span>
+                  </span>
+                </div>
+                <input id="calc-dp-slider" type="range" min="15" max="80" step="5" value="30" class="estate-range" oninput="updatePurchaseCalc()" />
+              </div>
 
-        function filterCatalog() {
-            const query = document.getElementById('searchInput').value.toLowerCase();
-            const filtered = machinery.filter(item => {
-                const matchesCategory = currentCategory === 'all' || item.category === currentCategory;
-                const matchesQuery = item.name.toLowerCase().includes(query);
-                return matchesCategory && matchesQuery;
-            });
-            renderCatalog(filtered);
-        }
+              <!-- Ползунок срока -->
+              <div id="term-control" style="margin-bottom: 10px;">
+                <div style="display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 8px;">
+                  <span id="calc-term-caption" style="color: var(--text-secondary);">Срок ипотеки (ставка 13.9%)</span>
+                  <span style="font-family: var(--font-mono); color: var(--moon); font-weight: 700;" id="calc-term-readout">20 лет</span>
+                </div>
+                <input id="calc-term-slider" type="range" min="1" max="30" step="1" value="20" class="estate-range" oninput="updatePurchaseCalc()" />
+              </div>
+            </div>
 
-        function addToCart(id) {
-            const item = machinery.find(m => m.id === id);
-            const existing = cart.find(c => c.id === id);
-            if (existing) {
-                existing.quantity += 1;
-            } else {
-                cart.push({ ...item, quantity: 1 });
+            <!-- Правая панель: Итоговый расчёт с плавной сменой цифр -->
+            <div class="estate-card" style="border-radius: 26px; padding: 26px; border-color: var(--border-gold);">
+              <div style="font-family: var(--font-mono); font-size: 11px; color: var(--gold); text-transform: uppercase; letter-spacing: 0.14em;">
+                Расчёт по выбранному объекту
+              </div>
+              <div id="calc-summary-lot-name" style="font-family: var(--font-serif); font-size: 26px; font-weight: 600; color: #fff; margin-top: 4px;">
+                Вилла «Cedar Crest» • 340 м²
+              </div>
+
+              <div style="margin: 20px 0; padding: 18px; border-radius: 18px; background: rgba(7, 8, 13, 0.78); border: 1px solid rgba(255,255,255,0.06);">
+                <div style="font-size: 12px; color: var(--text-muted);" id="calc-primary-label">Ежемесячный платёж</div>
+                <div id="calc-monthly-animated" style="font-family: var(--font-serif); font-size: 38px; font-weight: 700; color: var(--gold); line-height: 1.15; margin-top: 4px;">
+                  548 900 ₽/мес
+                </div>
+                <div id="calc-secondary-note" style="font-size: 12px; color: var(--moon); margin-top: 6px;">
+                  Кредит: 50 400 000 ₽ на 20 лет под 13.9%
+                </div>
+              </div>
+
+              <div style="display: flex; justify-content: space-between; align-items: center; padding-bottom: 18px; margin-bottom: 18px; border-bottom: 1px solid var(--border-subtle); font-size: 13px;">
+                <span style="color: var(--text-muted);">Итоговая стоимость объекта:</span>
+                <strong id="calc-total-price-animated" style="font-family: var(--font-mono); font-size: 16px; color: #fff;">
+                  72 000 000 ₽
+                </strong>
+              </div>
+
+              <button type="button" onclick="transferCalcToAiAssistant()" class="magnetic-btn btn-gold" style="width: 100%; padding: 15px 22px; font-size: 14px;">
+                <span>Обсудить расчёт с KRONOS ESTATE AI</span>
+                <span aria-hidden="true">↗</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- 5. СИНХРОНИЗИРОВАННЫЙ AI-КОНСУЛЬТАНТ («KRONOS ESTATE AI»)          -->
+    <!-- =================================================================== -->
+    <section id="ai-advisor" style="padding: 88px 0 112px;">
+      <div class="estate-container">
+        <div class="kronos-ai-grid reveal-section" style="display: grid; grid-template-columns: 1fr; gap: 26px; align-items: start;">
+          <style>
+            @media (min-width: 1024px) {
+              .kronos-ai-grid {
+                grid-template-columns: 0.92fr 1.08fr !important;
+              }
             }
-            updateCartUI();
-            
-            // Анимация кнопки или уведомление
-            const btn = event.target;
-            const originalText = btn.innerText;
-            btn.innerText = 'Добавлено ✓';
-            btn.style.background = 'var(--success)';
-            btn.style.color = 'white';
-            setTimeout(() => {
-                btn.innerText = originalText;
-                btn.style.background = 'var(--primary)';
-                btn.style.color = '#333';
-            }, 1000);
+          </style>
+
+          <!-- Левая колонка: Карточка заявки для менеджера продаж -->
+          <div style="display: flex; flex-direction: column; gap: 18px;">
+            <div class="glass-panel" style="border-radius: 26px; padding: 24px;">
+              <div style="font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.18em; color: var(--gold); text-transform: uppercase;">
+                Интеллектуальный советник по загородной недвижимости
+              </div>
+              <h2 style="margin: 8px 0 10px; font-family: var(--font-serif); font-size: clamp(28px, 3.8vw, 44px); font-weight: 600; line-height: 1.08;">
+                KRONOS ESTATE AI
+              </h2>
+              <p style="margin: 0; font-size: 14px; color: var(--text-muted);">
+                Подхватывает выбранный коттедж и расчёт, отвечает на вопросы по участку, коммуникациям, рассрочке, ипотеке и просмотру, а также собирает готовую заявку для менеджера продаж.
+              </p>
+            </div>
+
+            <!-- Структурированная карточка заявки для менеджера продаж -->
+            <div class="estate-card" style="border-radius: 26px; padding: 24px; border-color: var(--border-gold);">
+              <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px;">
+                <span style="font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.14em; color: var(--gold); text-transform: uppercase; font-weight: 700;">
+                  Заявка для менеджера продаж
+                </span>
+                <span id="ai-lead-badge" style="padding: 4px 10px; border-radius: 999px; background: rgba(148, 180, 216, 0.16); color: var(--moon); font-family: var(--font-mono); font-size: 10px;">
+                  АКТУАЛЬНО
+                </span>
+              </div>
+
+              <div id="sales-lead-card-body" style="padding: 16px; border-radius: 16px; background: rgba(7, 8, 13, 0.8); border: 1px solid rgba(255,255,255,0.06); font-size: 13px; line-height: 1.7; color: #e6ecf5;">
+                <!-- Заполняется через JS -->
+              </div>
+
+              <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px;">
+                <button type="button" onclick="copySalesLeadCard()" class="btn-outline" style="padding: 10px 16px; font-size: 12px; flex: 1; min-width: 150px;">
+                  <span id="copy-sales-card-label">Копировать заявку</span>
+                </button>
+                <button type="button" onclick="sendLeadToSalesManager()" class="btn-gold" style="padding: 10px 18px; font-size: 12px; flex: 1; min-width: 150px;">
+                  <span>Передать менеджеру</span>
+                </button>
+              </div>
+              <div id="sales-card-status" style="margin-top: 10px; font-size: 12px; color: var(--gold); min-height: 18px;"></div>
+            </div>
+          </div>
+
+          <!-- Правая колонка: Встроенный чат KRONOS ESTATE AI -->
+          <div class="estate-card" style="border-radius: 28px; overflow: hidden; display: flex; flex-direction: column; min-height: 530px;">
+            <div style="padding: 18px 22px; background: rgba(13, 17, 28, 0.94); border-bottom: 1px solid var(--border-subtle); display: flex; justify-content: space-between; align-items: center; gap: 12px;">
+              <div style="display: flex; align-items: center; gap: 12px;">
+                <div style="width: 40px; height: 40px; border-radius: 12px; background: rgba(212, 175, 106, 0.14); border: 1px solid var(--border-gold); display: flex; align-items: center; justify-content: center; font-family: var(--font-serif); font-weight: 700; font-size: 18px; color: var(--gold);">
+                  K
+                </div>
+                <div>
+                  <div style="font-size: 14px; font-weight: 700; color: #fff;">KRONOS ESTATE AI</div>
+                  <div style="font-size: 11px; color: var(--moon);">Онлайн • Участок, коммуникации, рассрочка, ипотека и показ</div>
+                </div>
+              </div>
+              <button type="button" onclick="resetAssistantChat()" style="background: transparent; border: 1px solid var(--border-subtle); color: var(--text-muted); border-radius: 999px; padding: 6px 12px; font-size: 11px; cursor: pointer;">
+                Очистить чат
+              </button>
+            </div>
+
+            <div id="inline-ai-messages" style="flex: 1; padding: 20px; overflow-y: auto; max-height: 350px; display: flex; flex-direction: column; gap: 12px;"></div>
+
+            <!-- Быстрые кнопки вопросов -->
+            <div style="padding: 10px 18px; background: rgba(9, 11, 18, 0.88); border-top: 1px solid rgba(255,255,255,0.05); display: flex; flex-wrap: wrap; gap: 7px;">
+              <button type="button" onclick="askAiTopic('plot')" style="padding: 6px 12px; border-radius: 999px; border: 1px solid rgba(212,175,106,0.35); background: rgba(212,175,106,0.1); color: var(--gold); font-size: 11px; font-weight: 600; cursor: pointer;">
+                Участок и лес
+              </button>
+              <button type="button" onclick="askAiTopic('utilities')" style="padding: 6px 12px; border-radius: 999px; border: 1px solid rgba(148,180,216,0.35); background: rgba(148,180,216,0.1); color: var(--moon); font-size: 11px; font-weight: 600; cursor: pointer;">
+                Коммуникации
+              </button>
+              <button type="button" onclick="askAiTopic('finance')" style="padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border-subtle); background: rgba(255,255,255,0.04); color: #e6ecf5; font-size: 11px; cursor: pointer;">
+                Рассрочка и ипотека
+              </button>
+              <button type="button" onclick="askAiTopic('viewing')" style="padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border-subtle); background: rgba(255,255,255,0.04); color: #e6ecf5; font-size: 11px; cursor: pointer;">
+                Записаться на просмотр
+              </button>
+            </div>
+
+            <form onsubmit="handleAiSubmit(event, 'inline')" style="padding: 14px 18px; background: rgba(13, 17, 28, 0.96); border-top: 1px solid var(--border-subtle); display: flex; gap: 10px;">
+              <input
+                id="inline-ai-input"
+                type="text"
+                placeholder="Спросите про участок, коммуникации, ипотеку или оставьте телефон..."
+                style="flex: 1; padding: 12px 16px; border-radius: 999px; border: 1px solid var(--border-subtle); background: #07080d; color: #fff; font-size: 13px; outline: none;"
+              />
+              <button type="submit" class="btn-gold" style="padding: 12px 20px; font-size: 13px;">
+                <span>Отправить</span>
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer style="border-top: 1px solid var(--border-subtle); padding: 26px 0; background: rgba(9, 11, 18, 0.9);">
+    <div class="estate-container" style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; font-size: 12px; color: var(--text-muted);">
+      <div>
+        <strong style="color: #fff; font-family: var(--font-serif); letter-spacing: 0.14em; font-size: 14px;">KRONOS ESTATES</strong> • Загородные коттеджи, виллы и резиденции
+      </div>
+      <div>
+        Демо-проект KRONOS ESTATE AI • Курс пересчёта: 1 € = 102 ₽
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- ВЫЕЗЖАЮЩАЯ ПАНЕЛЬ KRONOS ESTATE AI                                    -->
+  <!-- ===================================================================== -->
+  <div id="ai-drawer-overlay" role="dialog" aria-modal="true" aria-label="Панель KRONOS ESTATE AI" style="position: fixed; inset: 0; z-index: 90; display: none; justify-content: flex-end; background: rgba(3, 4, 8, 0.76); backdrop-filter: blur(10px);">
+    <div style="width: 100%; max-width: 460px; height: 100%; background: #0a0d15; border-left: 1px solid var(--border-gold); display: flex; flex-direction: column; box-shadow: -20px 0 70px rgba(0,0,0,0.85);">
+      <div style="padding: 18px 20px; background: rgba(14, 18, 29, 0.96); border-bottom: 1px solid var(--border-subtle); display: flex; justify-content: space-between; align-items: center;">
+        <div>
+          <div style="font-size: 14px; font-weight: 700; color: #fff;">KRONOS ESTATE AI</div>
+          <div style="font-size: 11px; color: var(--gold);">Персональный подбор и организация просмотра</div>
+        </div>
+        <button type="button" onclick="closeAiPanel()" aria-label="Закрыть панель" style="width: 34px; height: 34px; border-radius: 999px; border: 1px solid var(--border-subtle); background: rgba(255,255,255,0.04); color: #fff; font-size: 16px; cursor: pointer;">
+          ×
+        </button>
+      </div>
+
+      <div id="drawer-ai-messages" style="flex: 1; padding: 18px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px;"></div>
+
+      <div style="padding: 10px 16px; background: rgba(7, 8, 13, 0.92); border-top: 1px solid rgba(255,255,255,0.05); display: flex; flex-wrap: wrap; gap: 6px;">
+        <button type="button" onclick="askAiTopic('plot')" style="padding: 6px 11px; border-radius: 999px; border: 1px solid rgba(212,175,106,0.35); background: rgba(212,175,106,0.1); color: var(--gold); font-size: 11px; font-weight: 600; cursor: pointer;">
+          Участок
+        </button>
+        <button type="button" onclick="askAiTopic('utilities')" style="padding: 6px 11px; border-radius: 999px; border: 1px solid rgba(148,180,216,0.35); background: rgba(148,180,216,0.1); color: var(--moon); font-size: 11px; font-weight: 600; cursor: pointer;">
+          Коммуникации
+        </button>
+        <button type="button" onclick="askAiTopic('viewing')" style="padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border-subtle); background: rgba(255,255,255,0.05); color: #e6ecf5; font-size: 11px; cursor: pointer;">
+          Записаться на просмотр
+        </button>
+      </div>
+
+      <form onsubmit="handleAiSubmit(event, 'drawer')" style="padding: 14px 16px; background: rgba(14, 18, 29, 0.96); border-top: 1px solid var(--border-subtle); display: flex; gap: 8px;">
+        <input
+          id="drawer-ai-input"
+          type="text"
+          placeholder="Ваш вопрос или телефон для просмотра..."
+          style="flex: 1; padding: 11px 14px; border-radius: 999px; border: 1px solid var(--border-subtle); background: #07080d; color: #fff; font-size: 13px; outline: none;"
+        />
+        <button type="submit" class="btn-gold" style="padding: 11px 18px; font-size: 12px;">
+          <span>Ок</span>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT: CANVAS-КОТТЕДЖИ, ФОРМАТЫ, КАТАЛОГ, КАЛЬКУЛЯТОР И AI     -->
+  <!-- ===================================================================== -->
+  <script>
+    const EUR_EXCHANGE = 102;
+
+    const HOUSE_FORMATS = {
+      'forest-villa': {
+        code: 'ФОРМАТ 01 • ПРИВАТНОСТЬ В СОСНОВОМ БОРУ',
+        title: 'Лесная вилла',
+        atmosphere: 'Тёплая вечерняя подсветка окон, хвойная тишина и полная приватность среди сосен',
+        description: 'Одно- или двухэтажная архитектура с выступающими консолями, натуральным термодеревом и панорамным остеклением прямо в лесной массив. Участок сохраняет естественный рельеф и взрослые деревья.',
+        params: [
+          { label: 'Площадь дома', value: '320 – 480 м²' },
+          { label: 'Участок', value: '24 – 45 соток' },
+          { label: 'Терраса и спальни', value: 'Терраса 68 м² • 4 спальни' },
+          { label: 'Остекление', value: 'Панорамное в пол, 42 дБ' },
+        ],
+        accent: '#d4af6a',
+      },
+      'panoramic-cottage': {
+        code: 'ФОРМАТ 02 • СВЕТ И ПРОСТОР',
+        title: 'Панорамный коттедж',
+        atmosphere: 'Двухсветная гостиная с камином, мягкий рассеянный свет и открытые видовые террасы',
+        description: 'Продуманная семейная планировка с большими угловыми витражами, мастер-блоком на первом этаже, крытой террасой для ужинов и тёплым зонированием света.',
+        params: [
+          { label: 'Площадь дома', value: '220 – 310 м²' },
+          { label: 'Участок', value: '14 – 22 сотки' },
+          { label: 'Терраса и спальни', value: 'Терраса 46 м² • 3–4 спальни' },
+          { label: 'Остекление', value: 'Угловые витражи, 2-й свет' },
+        ],
+        accent: '#ffd38a',
+      },
+      'waterfront': {
+        code: 'ФОРМАТ 03 • ПРИЧАЛ И ВОДНАЯ ГЛАДЬ',
+        title: 'Резиденция у воды',
+        atmosphere: 'Отражение тёплого света в спокойной воде, пирс и утренний туман над береговой линией',
+        description: 'Резиденции на первой береговой линии с собственной прогулочной зоной к воде, каскадными террасами и акцентом на отражение света и спокойствие.',
+        params: [
+          { label: 'Площадь дома', value: '290 – 430 м²' },
+          { label: 'Участок', value: '18 – 35 соток у воды' },
+          { label: 'Терраса и спальни', value: 'Терраса 58 м² • 4 спальни' },
+          { label: 'Остекление', value: 'Раздвижные порталы к воде' },
+        ],
+        accent: '#94b4d8',
+      },
+      'townhouse': {
+        code: 'ФОРМАТ 04 • КЛУБНЫЙ ФОРМАТ',
+        title: 'Пентхаус / таунхаус',
+        atmosphere: 'Камерный клубный ритм, эксплуатируемая кровля и быстрый доступ ко всей инфраструктуре',
+        description: 'Элегантные клубные резиденции и таунхаусы с приватным двориком или видовой террасой, продуманной инженерией и сервисом управляющей компании 24/7.',
+        params: [
+          { label: 'Площадь дома', value: '180 – 250 м²' },
+          { label: 'Участок / терраса', value: '6 – 12 соток / кровля 40 м²' },
+          { label: 'Терраса и спальни', value: 'Терраса 36 м² • 3 спальни' },
+          { label: 'Остекление', value: 'Энергосберегающие панорамы' },
+        ],
+        accent: '#d4af6a',
+      },
+    };
+
+    const ESTATE_LOTS = [
+      {
+        id: 'KV-101',
+        category: 'VILLA',
+        categoryLabel: 'Вилла',
+        name: 'Вилла «Cedar Crest»',
+        area: 340,
+        plot: 28,
+        terrace: '64 м²',
+        bedrooms: 4,
+        readiness: 'Готовность 90% • IV кв. 2026',
+        priceRub: 72000000,
+        summary: 'Лесная вилла в сосновом бору с двусветной гостиной и камином.',
+      },
+      {
+        id: 'KC-204',
+        category: 'COTTAGE',
+        categoryLabel: 'Коттедж',
+        name: 'Коттедж «Nordic Pine»',
+        area: 235,
+        plot: 16,
+        terrace: '44 м²',
+        bedrooms: 3,
+        readiness: 'Сдан • Ключи в день сделки',
+        priceRub: 46500000,
+        summary: 'Панорамный коттедж с тёплой террасой и видом на взрослые сосны.',
+      },
+      {
+        id: 'KR-302',
+        category: 'RESIDENCE',
+        categoryLabel: 'Резиденция',
+        name: 'Резиденция «Lagoon House»',
+        area: 295,
+        plot: 22,
+        terrace: '56 м²',
+        bedrooms: 4,
+        readiness: 'I очередь • II кв. 2027',
+        priceRub: 63800000,
+        summary: 'Резиденция у воды с приватным выходом к благоустроенному берегу.',
+      },
+      {
+        id: 'KC-210',
+        category: 'COTTAGE',
+        categoryLabel: 'Коттедж',
+        name: 'Коттедж «Amber Grove»',
+        area: 265,
+        plot: 19,
+        terrace: '48 м²',
+        bedrooms: 4,
+        readiness: 'Готовность 85% • I кв. 2027',
+        priceRub: 52400000,
+        summary: 'Светлый загородный дом с мастер-блоком и крытой зоной отдыха.',
+      },
+      {
+        id: 'KV-108',
+        category: 'VILLA',
+        categoryLabel: 'Вилла',
+        name: 'Вилла «Kronos Grand»',
+        area: 460,
+        plot: 40,
+        terrace: '85 м²',
+        bedrooms: 5,
+        readiness: 'Индивидуальный проект • III кв. 2027',
+        priceRub: 98500000,
+        summary: 'Флагманская лесная вилла с сауной, лаунж-террасой и большим участком.',
+      },
+      {
+        id: 'KR-115',
+        category: 'RESIDENCE',
+        categoryLabel: 'Резиденция',
+        name: 'Клубная резиденция «Atelier Loft»',
+        area: 192,
+        plot: 9,
+        terrace: '38 м²',
+        bedrooms: 3,
+        readiness: 'Сдан • Готово к заселению',
+        priceRub: 37900000,
+        summary: 'Лаконичный формат таунхауса/резиденции с приватным двориком.',
+      },
+    ];
+
+    const state = {
+      currency: 'RUB',
+      activeFormat: 'forest-villa',
+      catalogFilter: 'ALL',
+      selectedLotId: 'KV-101',
+      paymentPlan: 'mortgage', // 'mortgage' | 'installment' | 'full'
+      downpaymentPct: 30,
+      termValue: 20,
+      monthlyPaymentRub: 0,
+      finalPriceRub: 72000000,
+      lead: {
+        clientContact: 'Не указан (напишите в чат для бронирования просмотра)',
+        lotTitle: 'Вилла «Cedar Crest» • 340 м²',
+        priceDisplay: '72 000 000 ₽',
+        planDisplay: 'Ипотека • взнос 30% на 20 лет (13.9%)',
+        visitSlot: 'По согласованию',
+      },
+      awaitingContact: false,
+    };
+
+    function formatRub(val) {
+      return Math.round(val).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' ₽';
+    }
+
+    function formatPrice(rubVal) {
+      if (state.currency === 'EUR') {
+        const eur = Math.round(rubVal / EUR_EXCHANGE);
+        return eur.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' €';
+      }
+      return formatRub(rubVal);
+    }
+
+    function escapeHtml(str) {
+      const div = document.createElement('div');
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    function getLotById(id) {
+      return ESTATE_LOTS.find((item) => item.id === id) || ESTATE_LOTS[0];
+    }
+
+    // -----------------------------------------------------------------------
+    // ВАЛЮТА (₽ / €)
+    // -----------------------------------------------------------------------
+    function changeCurrency(curr) {
+      state.currency = curr;
+      const rubBtn = document.getElementById('btn-curr-rub');
+      const eurBtn = document.getElementById('btn-curr-eur');
+
+      if (curr === 'RUB') {
+        rubBtn.style.background = 'var(--gold)';
+        rubBtn.style.color = '#07080d';
+        eurBtn.style.background = 'transparent';
+        eurBtn.style.color = 'var(--text-muted)';
+      } else {
+        eurBtn.style.background = 'var(--moon)';
+        eurBtn.style.color = '#07080d';
+        rubBtn.style.background = 'transparent';
+        rubBtn.style.color = 'var(--text-muted)';
+      }
+
+      renderCatalogGrid();
+      populateCalcSelect();
+      updatePurchaseCalc();
+      renderSalesLeadCard();
+    }
+
+    // -----------------------------------------------------------------------
+    // 1. АРХИТЕКТУРНЫЙ CANVAS-ФОН С ПЛАВНО ПРОЯВЛЯЮЩИМИСЯ КОТТЕДЖАМИ
+    // -----------------------------------------------------------------------
+    function initHeroEstatesCanvas() {
+      const canvas = document.getElementById('estates-hero-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+
+      // Набор архитектурных коттеджей / вилл, которые плавно проявляются и дышат в сцене
+      const cottages = [
+        {
+          xRatio: 0.56,
+          yRatio: 0.78,
+          w: 175,
+          h: 82,
+          roofOverhang: 16,
+          phase: 0.4,
+          speed: 0.0045,
+          accent: '#d4af6a',
+          hasPoolGlow: false,
+        },
+        {
+          xRatio: 0.74,
+          yRatio: 0.84,
+          w: 210,
+          h: 96,
+          roofOverhang: 20,
+          phase: 2.1,
+          speed: 0.0038,
+          accent: '#ffd38a',
+          hasPoolGlow: true,
+        },
+        {
+          xRatio: 0.44,
+          yRatio: 0.86,
+          w: 138,
+          h: 66,
+          roofOverhang: 12,
+          phase: 4.0,
+          speed: 0.005,
+          accent: '#94b4d8',
+          hasPoolGlow: false,
+        },
+      ];
+
+      // Кроны сосен вокруг домов
+      const pines = Array.from({ length: 18 }, (_, i) => ({
+        xRatio: 0.36 + (i / 17) * 0.58,
+        baseOffset: (i % 3) * 14,
+        height: 46 + (i % 4) * 16,
+        swayPhase: i * 0.65,
+      }));
+
+      // Частицы тёплой дымки / утреннего света
+      const mistParticles = Array.from({ length: 28 }, () => ({
+        rx: Math.random(),
+        ry: Math.random() * 0.85,
+        r: Math.random() * 1.6 + 0.5,
+        vx: (Math.random() - 0.5) * 0.00018,
+        vy: (Math.random() - 0.5) * 0.00014,
+        warm: Math.random() > 0.45,
+      }));
+
+      let width = 0;
+      let height = 0;
+      let mouseX = 0.5;
+      let mouseY = 0.5;
+      let smoothX = 0.5;
+      let smoothY = 0.5;
+      let scrollY = 0;
+      let tick = 0;
+
+      function resize() {
+        const parent = canvas.parentElement;
+        width = canvas.width = Math.max(320, parent ? parent.clientWidth : window.innerWidth);
+        height = canvas.height = Math.max(460, parent ? parent.clientHeight : window.innerHeight);
+      }
+
+      resize();
+      window.addEventListener('resize', resize);
+      window.addEventListener('mousemove', (e) => {
+        mouseX = e.clientX / Math.max(1, window.innerWidth);
+        mouseY = e.clientY / Math.max(1, window.innerHeight);
+      }, { passive: true });
+      window.addEventListener('scroll', () => {
+        scrollY = window.scrollY;
+      }, { passive: true });
+
+      function drawPine(px, py, h, sway) {
+        ctx.save();
+        ctx.translate(px + sway, py);
+        // Ствол
+        ctx.strokeStyle = 'rgba(148, 180, 216, 0.14)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(0, -h * 0.65);
+        ctx.stroke();
+
+        // Трёхъярусная крона сосны
+        for (let tier = 0; tier < 3; tier++) {
+          const ty = -h * (0.28 + tier * 0.22);
+          const tw = (15 - tier * 3.5) * (h / 55);
+          ctx.fillStyle = 'rgba(13, 18, 28, 0.78)';
+          ctx.strokeStyle = 'rgba(148, 180, 216, 0.18)';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(0, ty - 18);
+          ctx.lineTo(-tw, ty + 4);
+          ctx.lineTo(tw, ty + 4);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      function drawCottage(c, idx, pxOffset, pyOffset, groundY) {
+        // Плавное дыхание проявления и тёплого света в окнах (0.38 .. 0.92)
+        const breath = 0.5 + 0.5 * Math.sin(tick * 0.85 + c.phase);
+        const alpha = 0.42 + breath * 0.48;
+
+        const cw = Math.min(c.w, width * 0.24);
+        const ch = c.h;
+        const cx = width * c.xRatio + pxOffset * (0.55 + idx * 0.18);
+        const cy = groundY - ch - idx * 8 + pyOffset * 0.35;
+
+        ctx.save();
+        ctx.globalAlpha = alpha;
+
+        // Мягкое свечение земли / террасы перед коттеджем
+        const terraceGlow = ctx.createRadialGradient(
+          cx + cw * 0.5,
+          cy + ch,
+          6,
+          cx + cw * 0.5,
+          cy + ch + 10,
+          cw * 0.75
+        );
+        terraceGlow.addColorStop(0, 'rgba(255, 211, 138, 0.22)');
+        terraceGlow.addColorStop(1, 'rgba(255, 211, 138, 0)');
+        ctx.fillStyle = terraceGlow;
+        ctx.fillRect(cx - cw * 0.3, cy + ch - 12, cw * 1.6, 36);
+
+        // Корпус коттеджа
+        const bodyGrad = ctx.createLinearGradient(cx, cy, cx, cy + ch);
+        bodyGrad.addColorStop(0, 'rgba(22, 27, 42, 0.88)');
+        bodyGrad.addColorStop(1, 'rgba(9, 12, 20, 0.96)');
+        ctx.fillStyle = bodyGrad;
+        ctx.fillRect(cx, cy, cw, ch);
+
+        // Контур дома
+        ctx.strokeStyle = c.accent;
+        ctx.lineWidth = 1.3;
+        ctx.strokeRect(cx, cy, cw, ch);
+
+        // Выступающая плоская крыша с консолью
+        ctx.fillStyle = 'rgba(28, 34, 52, 0.92)';
+        ctx.fillRect(cx - c.roofOverhang, cy - 8, cw + c.roofOverhang * 2, 9);
+        ctx.strokeStyle = 'rgba(212, 175, 106, 0.65)';
+        ctx.strokeRect(cx - c.roofOverhang, cy - 8, cw + c.roofOverhang * 2, 9);
+
+        // Панорамные окна с тёплым светом внутри
+        const winCount = 3;
+        const padX = 14;
+        const gapX = 10;
+        const winW = Math.max(14, (cw - padX * 2 - gapX * (winCount - 1)) / winCount);
+        const winH = ch * 0.44;
+        const winY = cy + 16;
+
+        for (let wIdx = 0; wIdx < winCount; wIdx++) {
+          const wx = cx + padX + wIdx * (winW + gapX);
+          const warmStrength = 0.32 + 0.36 * Math.sin(tick * 1.1 + c.phase + wIdx * 0.9);
+          ctx.fillStyle = `rgba(255, 211, 138, ${warmStrength.toFixed(2)})`;
+          ctx.fillRect(wx, winY, winW, winH);
+          ctx.strokeStyle = 'rgba(255, 232, 185, 0.45)';
+          ctx.lineWidth = 0.8;
+          ctx.strokeRect(wx, winY, winW, winH);
         }
 
-        function removeFromCart(id) {
-            cart = cart.filter(c => c.id !== id);
-            updateCartUI();
-        }
+        // Терраса перед фасадом
+        ctx.strokeStyle = 'rgba(148, 180, 216, 0.32)';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(cx - 8, cy + ch);
+        ctx.lineTo(cx + cw + 14, cy + ch);
+        ctx.stroke();
 
-        function updateCartUI() {
-            document.getElementById('cartCount').innerText = cart.reduce((sum, item) => sum + item.quantity, 0);
-            
-            const container = document.getElementById('cartItemsContainer');
-            const checkoutSec = document.getElementById('checkoutSection');
-            
-            if (cart.length === 0) {
-                container.innerHTML = `<div class="empty-cart">Список техники пуст</div>`;
-                checkoutSec.style.display = 'none';
-                return;
+        ctx.restore();
+      }
+
+      function renderLoop() {
+        tick += 0.012;
+        smoothX += (mouseX - smoothX) * 0.045;
+        smoothY += (mouseY - smoothY) * 0.045;
+
+        ctx.clearRect(0, 0, width, height);
+
+        const pxOffset = (smoothX - 0.5) * 32;
+        const pyOffset = (smoothY - 0.5) * 18;
+        const groundY = height * 0.86 - Math.min(scrollY * 0.12, 80);
+
+        // Мягкая ночная / сумеречная дымка горизонта
+        const mistGrad = ctx.createLinearGradient(0, groundY - 140, 0, height);
+        mistGrad.addColorStop(0, 'rgba(148, 180, 216, 0)');
+        mistGrad.addColorStop(0.55, 'rgba(148, 180, 216, 0.045)');
+        mistGrad.addColorStop(1, 'rgba(7, 8, 13, 0.85)');
+        ctx.fillStyle = mistGrad;
+        ctx.fillRect(0, groundY - 140, width, height - (groundY - 140) + 40);
+
+        // Кроны сосен на заднем и среднем плане
+        pines.forEach((p) => {
+          const px = width * p.xRatio + pxOffset * 0.45;
+          const py = groundY + p.baseOffset * 0.25 + pyOffset * 0.25;
+          const sway = Math.sin(tick * 0.9 + p.swayPhase) * 2.5;
+          drawPine(px, py, p.height, sway);
+        });
+
+        // Плавное появление архитектурных коттеджей
+        cottages.forEach((c, idx) => {
+          drawCottage(c, idx, pxOffset, pyOffset, groundY);
+        });
+
+        // Линия рельефа земли
+        ctx.strokeStyle = 'rgba(212, 175, 106, 0.22)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(0, groundY);
+        ctx.lineTo(width, groundY);
+        ctx.stroke();
+
+        // Лёгкие частицы дымки / бликов
+        mistParticles.forEach((m) => {
+          m.rx = (m.rx + m.vx + 1) % 1;
+          m.ry = (m.ry + m.vy + 1) % 1;
+          const mx = m.rx * width + pxOffset * 0.4;
+          const my = m.ry * height + pyOffset * 0.3;
+          ctx.beginPath();
+          ctx.arc(mx, my, m.r, 0, Math.PI * 2);
+          ctx.fillStyle = m.warm ? 'rgba(255, 211, 138, 0.42)' : 'rgba(148, 180, 216, 0.35)';
+          ctx.fill();
+        });
+
+        requestAnimationFrame(renderLoop);
+      }
+
+      renderLoop();
+    }
+
+    // -----------------------------------------------------------------------
+    // 2. ФОРМАТЫ КОТТЕДЖЕЙ И РЕЗИДЕНЦИЙ (4 РЕЖИМА)
+    // -----------------------------------------------------------------------
+    function renderHouseFormatStage(formatKey) {
+      const box = document.getElementById('format-stage-box');
+      const data = HOUSE_FORMATS[formatKey];
+      if (!box || !data) return;
+
+      box.style.opacity = '0';
+      box.style.transform = 'translateY(10px)';
+
+      setTimeout(() => {
+        const paramsHtml = data.params
+          .map(
+            (p) => `
+            <div style="padding: 14px 16px; border-radius: 16px; background: rgba(7, 8, 13, 0.76); border: 1px solid rgba(255,255,255,0.06);">
+              <div style="font-size: 11px; color: var(--text-muted);">${p.label}</div>
+              <div style="font-size: 14px; font-weight: 700; color: #fff; margin-top: 3px;">${p.value}</div>
+            </div>
+          `
+          )
+          .join('');
+
+        // Детальная архитектурная сцена коттеджа/дома в зависимости от выбранного формата
+        const sceneSvg = `
+          <svg viewBox="0 0 380 220" style="width: 100%; height: auto; display: block;">
+            <defs>
+              <linearGradient id="skyWash" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#101626" />
+                <stop offset="100%" stop-color="#07080d" />
+              </linearGradient>
+              <radialGradient id="warmRoomGlow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#ffd38a" stop-opacity="0.45" />
+                <stop offset="100%" stop-color="#ffd38a" stop-opacity="0" />
+              </radialGradient>
+            </defs>
+            <rect x="0" y="0" width="380" height="220" rx="16" fill="url(#skyWash)" />
+            <circle cx="235" cy="112" r="78" fill="url(#warmRoomGlow)" />
+
+            <!-- Сосны / силуэты природы -->
+            <polygon points="48,176 34,145 62,145" fill="rgba(148,180,216,0.14)" />
+            <polygon points="48,154 37,128 59,128" fill="rgba(148,180,216,0.18)" />
+            <polygon points="334,176 318,140 350,140" fill="rgba(148,180,216,0.14)" />
+            <polygon points="334,150 321,122 347,122" fill="rgba(148,180,216,0.18)" />
+
+            <!-- Архитектурный объём коттеджа / виллы -->
+            <rect x="92" y="76" width="196" height="96" rx="4" fill="rgba(17, 22, 36, 0.92)" stroke="${data.accent}" stroke-width="1.5" />
+            <!-- Консольная кровля -->
+            <rect x="78" y="66" width="224" height="10" rx="2" fill="rgba(26, 33, 52, 0.95)" stroke="#d4af6a" stroke-width="1.2" />
+
+            <!-- Панорамные окна с тёплым светом -->
+            <rect x="108" y="92" width="52" height="62" rx="3" fill="rgba(255, 211, 138, 0.34)" stroke="#ffd38a" stroke-width="1" />
+            <rect x="170" y="92" width="52" height="62" rx="3" fill="rgba(255, 211, 138, 0.44)" stroke="#ffd38a" stroke-width="1" />
+            <rect x="232" y="92" width="40" height="44" rx="3" fill="rgba(148, 180, 216, 0.2)" stroke="#94b4d8" stroke-width="1" />
+
+            <!-- Терраса и линия участка -->
+            <line x1="68" y1="172" x2="318" y2="172" stroke="${data.accent}" stroke-width="1.6" />
+            <line x1="84" y1="180" x2="304" y2="180" stroke="rgba(255,255,255,0.16)" stroke-width="1" />
+          </svg>
+        `;
+
+        box.innerHTML = `
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 28px; align-items: center;">
+            <div>
+              <div style="font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.16em; color: ${data.accent}; margin-bottom: 8px;">
+                ${data.code}
+              </div>
+              <h3 style="margin: 0 0 10px; font-family: var(--font-serif); font-size: clamp(28px, 3.4vw, 40px); font-weight: 600; color: #fff;">
+                ${data.title}
+              </h3>
+              <p style="margin: 0 0 12px; font-size: 13px; color: var(--gold); font-weight: 500;">
+                Атмосфера: ${data.atmosphere}
+              </p>
+              <p style="margin: 0 0 22px; font-size: 14px; color: var(--text-secondary); font-weight: 300;">
+                ${data.description}
+              </p>
+
+              <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 10px;">
+                ${paramsHtml}
+              </div>
+            </div>
+
+            <div>
+              ${sceneSvg}
+            </div>
+          </div>
+        `;
+
+        box.style.opacity = '1';
+        box.style.transform = 'translateY(0)';
+      }, 150);
+    }
+
+    function initFormatTabs() {
+      const tabs = document.querySelectorAll('.format-tab-btn');
+      tabs.forEach((tab) => {
+        tab.addEventListener('click', () => {
+          tabs.forEach((t) => {
+            t.style.borderColor = 'var(--border-subtle)';
+            t.style.background = 'rgba(255,255,255,0.02)';
+            t.style.color = 'var(--text-muted)';
+            const codeEl = t.querySelector('div:first-child');
+            if (codeEl) codeEl.style.color = 'var(--text-muted)';
+          });
+
+          const key = tab.dataset.format;
+          const accent = HOUSE_FORMATS[key].accent;
+          tab.style.borderColor = accent;
+          tab.style.background = 'rgba(212, 175, 106, 0.12)';
+          tab.style.color = '#fff';
+          const activeCode = tab.querySelector('div:first-child');
+          if (activeCode) activeCode.style.color = accent;
+
+          state.activeFormat = key;
+          renderHouseFormatStage(key);
+        });
+      });
+
+      renderHouseFormatStage('forest-villa');
+    }
+
+    // -----------------------------------------------------------------------
+    // 3. КАТАЛОГ ЛОТОВ И КАЛЬКУЛЯТОР ПОКУПКИ
+    // -----------------------------------------------------------------------
+    function renderCatalogGrid() {
+      const grid = document.getElementById('catalog-grid');
+      if (!grid) return;
+
+      const list = ESTATE_LOTS.filter(
+        (lot) => state.catalogFilter === 'ALL' || lot.category === state.catalogFilter
+      );
+
+      grid.innerHTML = list
+        .map((lot) => {
+          const isCurrent = lot.id === state.selectedLotId;
+          return `
+            <article class="estate-card" style="border-radius: 24px; padding: 22px; display: flex; flex-direction: column; justify-content: space-between; border-color: ${isCurrent ? 'var(--border-gold)' : 'var(--border-subtle)'};">
+              <div>
+                <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px;">
+                  <span style="font-family: var(--font-mono); font-size: 11px; color: var(--gold); text-transform: uppercase; letter-spacing: 0.12em;">
+                    ${lot.categoryLabel} • ${lot.id}
+                  </span>
+                  <span style="font-size: 11px; color: var(--moon);">
+                    ${lot.readiness}
+                  </span>
+                </div>
+
+                <h3 style="margin: 0 0 8px; font-family: var(--font-serif); font-size: 25px; font-weight: 600; color: #fff;">
+                  ${lot.name}
+                </h3>
+
+                <p style="margin: 0 0 16px; font-size: 13px; color: var(--text-muted);">
+                  ${lot.summary}
+                </p>
+
+                <!-- Характеристики: площадь дома, сотки участка, терраса, спальни -->
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 12px; border-radius: 16px; background: rgba(7, 8, 13, 0.72); border: 1px solid rgba(255,255,255,0.05); font-size: 12px; margin-bottom: 18px;">
+                  <div><span style="color: var(--text-muted);">Дом:</span> <strong style="color: #fff;">${lot.area} м²</strong></div>
+                  <div><span style="color: var(--text-muted);">Участок:</span> <strong style="color: var(--gold);">${lot.plot} соток</strong></div>
+                  <div><span style="color: var(--text-muted);">Терраса:</span> <strong style="color: #fff;">${lot.terrace}</strong></div>
+                  <div><span style="color: var(--text-muted);">Спальни:</span> <strong style="color: #fff;">${lot.bedrooms}</strong></div>
+                </div>
+              </div>
+
+              <div>
+                <div style="font-family: var(--font-serif); font-size: 26px; font-weight: 700; color: #fff; margin-bottom: 14px;">
+                  ${formatPrice(lot.priceRub)}
+                </div>
+
+                <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+                  <button type="button" onclick="selectLotForCalculator('${lot.id}')" class="btn-gold" style="padding: 10px 15px; font-size: 12px; flex: 1; min-width: 135px;">
+                    <span>Рассчитать в калькуляторе</span>
+                  </button>
+                  <button type="button" onclick="askAiAboutLot('${lot.id}')" class="btn-outline" style="padding: 10px 14px; font-size: 12px;">
+                    <span>Спросить AI</span>
+                  </button>
+                </div>
+              </div>
+            </article>
+          `;
+        })
+        .join('');
+    }
+
+    function initCatalogFilters() {
+      document.querySelectorAll('.catalog-filter-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.catalog-filter-btn').forEach((b) => {
+            b.style.borderColor = 'var(--border-subtle)';
+            b.style.background = 'rgba(255,255,255,0.03)';
+            b.style.color = 'var(--text-muted)';
+          });
+          btn.style.borderColor = 'var(--gold)';
+          btn.style.background = 'rgba(212,175,106,0.18)';
+          btn.style.color = '#fff';
+          state.catalogFilter = btn.dataset.cat;
+          renderCatalogGrid();
+        });
+      });
+    }
+
+    function populateCalcSelect() {
+      const sel = document.getElementById('calc-lot-select');
+      if (!sel) return;
+      sel.innerHTML = ESTATE_LOTS.map(
+        (lot) => `<option value="${lot.id}" ${lot.id === state.selectedLotId ? 'selected' : ''}>${lot.name} (${lot.area} м², ${lot.plot} сот.) — ${formatPrice(lot.priceRub)}</option>`
+      ).join('');
+    }
+
+    function selectLotForCalculator(lotId) {
+      state.selectedLotId = lotId;
+      renderCatalogGrid();
+      populateCalcSelect();
+      updatePurchaseCalc();
+      const calcEl = document.getElementById('calculator');
+      if (calcEl) calcEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function onCalcLotSelectChange(lotId) {
+      state.selectedLotId = lotId;
+      renderCatalogGrid();
+      updatePurchaseCalc();
+    }
+
+    function setPaymentPlan(plan) {
+      state.paymentPlan = plan;
+      const mBtn = document.getElementById('pay-plan-mortgage');
+      const iBtn = document.getElementById('pay-plan-installment');
+      const fBtn = document.getElementById('pay-plan-full');
+
+      [mBtn, iBtn, fBtn].forEach((b) => {
+        b.style.background = 'transparent';
+        b.style.color = 'var(--text-muted)';
+      });
+
+      const dpControl = document.getElementById('downpayment-control');
+      const termControl = document.getElementById('term-control');
+      const termSlider = document.getElementById('calc-term-slider');
+      const termCaption = document.getElementById('calc-term-caption');
+
+      if (plan === 'mortgage') {
+        mBtn.style.background = 'rgba(212,175,106,0.22)';
+        mBtn.style.color = '#fff';
+        dpControl.style.display = 'block';
+        termControl.style.display = 'block';
+        termCaption.textContent = 'Срок ипотеки (ставка 13.9%)';
+        termSlider.min = '1';
+        termSlider.max = '30';
+        termSlider.step = '1';
+        termSlider.value = '20';
+      } else if (plan === 'installment') {
+        iBtn.style.background = 'rgba(148,180,216,0.22)';
+        iBtn.style.color = '#fff';
+        dpControl.style.display = 'block';
+        termControl.style.display = 'block';
+        termCaption.textContent = 'Срок рассрочки (0% годовых)';
+        termSlider.min = '6';
+        termSlider.max = '24';
+        termSlider.step = '3';
+        termSlider.value = '18';
+      } else {
+        fBtn.style.background = 'rgba(255,211,138,0.22)';
+        fBtn.style.color = '#fff';
+        dpControl.style.display = 'none';
+        termControl.style.display = 'none';
+      }
+
+      updatePurchaseCalc();
+    }
+
+    // Плавная анимация смены числовых значений калькулятора
+    let displayedMonthlyRub = 548900;
+    let monthlyAnimId = null;
+
+    function animateMonthlyDisplay(targetRub, isFullPayment) {
+      const el = document.getElementById('calc-monthly-animated');
+      if (!el) return;
+      if (monthlyAnimId) cancelAnimationFrame(monthlyAnimId);
+
+      const startRub = displayedMonthlyRub;
+      const startTime = performance.now();
+      const duration = 360;
+
+      function step(now) {
+        const p = Math.min((now - startTime) / duration, 1);
+        const eased = 1 - Math.pow(1 - p, 3);
+        displayedMonthlyRub = startRub + (targetRub - startRub) * eased;
+        el.textContent = isFullPayment ? formatPrice(displayedMonthlyRub) : `${formatPrice(displayedMonthlyRub)}/мес`;
+        if (p < 1) {
+          monthlyAnimId = requestAnimationFrame(step);
+        } else {
+          displayedMonthlyRub = targetRub;
+        }
+      }
+      monthlyAnimId = requestAnimationFrame(step);
+    }
+
+    function updatePurchaseCalc() {
+      const lot = getLotById(state.selectedLotId);
+      const dpPct = parseInt(document.getElementById('calc-dp-slider').value, 10);
+      const termVal = parseInt(document.getElementById('calc-term-slider').value, 10);
+
+      state.downpaymentPct = dpPct;
+      state.termValue = termVal;
+
+      const dpAmountRub = (lot.priceRub * dpPct) / 100;
+      const principalRub = Math.max(0, lot.priceRub - dpAmountRub);
+
+      document.getElementById('calc-dp-pct').textContent = dpPct;
+      document.getElementById('calc-dp-amount').textContent = formatPrice(dpAmountRub);
+      document.getElementById('calc-summary-lot-name').textContent = `${lot.name} • ${lot.area} м²`;
+
+      // При полной оплате действует бонус -5% от прайса
+      let effectivePriceRub = lot.priceRub;
+      let monthlyRub = 0;
+      const primaryLabelEl = document.getElementById('calc-primary-label');
+      const noteEl = document.getElementById('calc-secondary-note');
+
+      if (state.paymentPlan === 'mortgage') {
+        const rate = 13.9;
+        const months = termVal * 12;
+        const r = rate / 100 / 12;
+        const factor = Math.pow(1 + r, months);
+        monthlyRub = (principalRub * r * factor) / (factor - 1);
+
+        document.getElementById('calc-term-readout').textContent = `${termVal} ${termVal === 1 ? 'год' : termVal < 5 ? 'года' : 'лет'}`;
+        primaryLabelEl.textContent = 'Ежемесячный платёж (ипотека)';
+        noteEl.textContent = `Взнос ${dpPct}% (${formatPrice(dpAmountRub)}) • Срок ${termVal} лет • Ставка ${rate}%`;
+        state.lead.planDisplay = `Ипотека • взнос ${dpPct}%, ${termVal} лет (${rate}%)`;
+        animateMonthlyDisplay(monthlyRub, false);
+      } else if (state.paymentPlan === 'installment') {
+        monthlyRub = principalRub / termVal;
+        document.getElementById('calc-term-readout').textContent = `${termVal} мес.`;
+        primaryLabelEl.textContent = 'Ежемесячный платёж (рассрочка 0%)';
+        noteEl.textContent = `Взнос ${dpPct}% (${formatPrice(dpAmountRub)}) • Рассрочка 0% на ${termVal} мес.`;
+        state.lead.planDisplay = `Рассрочка 0% • взнос ${dpPct}%, ${termVal} мес.`;
+        animateMonthlyDisplay(monthlyRub, false);
+      } else {
+        effectivePriceRub = lot.priceRub * 0.95;
+        primaryLabelEl.textContent = 'Сумма к оплате (привилегия -5%)';
+        noteEl.textContent = 'Единовременный расчёт без переплат • Быстрое оформление сделки';
+        state.lead.planDisplay = 'Полная оплата (привилегия -5%)';
+        animateMonthlyDisplay(effectivePriceRub, true);
+      }
+
+      state.finalPriceRub = effectivePriceRub;
+      state.monthlyPaymentRub = monthlyRub;
+      state.lead.lotTitle = `${lot.name} • ${lot.area} м² (${lot.plot} сот.)`;
+      state.lead.priceDisplay = formatPrice(effectivePriceRub);
+
+      document.getElementById('calc-total-price-animated').textContent = formatPrice(effectivePriceRub);
+      renderSalesLeadCard();
+    }
+
+    // -----------------------------------------------------------------------
+    // 4. СИНХРОНИЗИРОВАННЫЙ AI-КОНСУЛЬТАНТ (KRONOS ESTATE AI)
+    // -----------------------------------------------------------------------
+    function renderSalesLeadCard() {
+      const bodyEl = document.getElementById('sales-lead-card-body');
+      if (!bodyEl) return;
+
+      bodyEl.innerHTML = `
+        <div><strong style="color: var(--text-muted);">Клиент / контакт:</strong> <span style="color: #fff;">${escapeHtml(state.lead.clientContact)}</span></div>
+        <div><strong style="color: var(--text-muted);">Выбранный объект:</strong> <span style="color: var(--gold);">${escapeHtml(state.lead.lotTitle)}</span></div>
+        <div><strong style="color: var(--text-muted);">Стоимость:</strong> <span style="color: #fff; font-weight: 600;">${escapeHtml(state.lead.priceDisplay)}</span></div>
+        <div><strong style="color: var(--text-muted);">Формат покупки:</strong> <span style="color: var(--moon);">${escapeHtml(state.lead.planDisplay)}</span></div>
+        <div><strong style="color: var(--text-muted);">Просмотр:</strong> <span>${escapeHtml(state.lead.visitSlot)}</span></div>
+      `;
+    }
+
+    function pushChatMessage(role, htmlOrText) {
+      const boxes = [
+        document.getElementById('inline-ai-messages'),
+        document.getElementById('drawer-ai-messages'),
+      ];
+
+      boxes.forEach((box) => {
+        if (!box) return;
+        const msg = document.createElement('div');
+        if (role === 'ai') {
+          msg.style.cssText = 'align-self: flex-start; max-width: 88%; padding: 12px 15px; border-radius: 16px 16px 16px 4px; background: rgba(20, 25, 39, 0.94); border: 1px solid rgba(255,255,255,0.08); font-size: 13px; color: #f3f6fb;';
+          msg.innerHTML = htmlOrText;
+        } else {
+          msg.style.cssText = 'align-self: flex-end; max-width: 85%; padding: 12px 15px; border-radius: 16px 16px 4px 16px; background: rgba(212, 175, 106, 0.2); border: 1px solid rgba(212, 175, 106, 0.42); font-size: 13px; color: #fff;';
+          msg.textContent = htmlOrText;
+        }
+        box.appendChild(msg);
+        box.scrollTop = box.scrollHeight;
+      });
+    }
+
+    function replyAiWithTyping(htmlContent, delay = 450) {
+      const boxes = [
+        document.getElementById('inline-ai-messages'),
+        document.getElementById('drawer-ai-messages'),
+      ];
+      const token = 'ai-dot-' + Date.now();
+
+      boxes.forEach((box) => {
+        if (!box) return;
+        const el = document.createElement('div');
+        el.dataset.typingToken = token;
+        el.style.cssText = 'align-self: flex-start; padding: 10px 14px; border-radius: 14px; background: rgba(20,25,39,0.75); border: 1px solid rgba(255,255,255,0.06); display: inline-flex; gap: 5px;';
+        el.innerHTML = `
+          <span class="ai-typing-dot" style="width: 6px; height: 6px; border-radius: 50%; background: var(--gold); display: inline-block;"></span>
+          <span class="ai-typing-dot" style="width: 6px; height: 6px; border-radius: 50%; background: var(--moon); display: inline-block;"></span>
+          <span class="ai-typing-dot" style="width: 6px; height: 6px; border-radius: 50%; background: var(--gold); display: inline-block;"></span>
+        `;
+        box.appendChild(el);
+        box.scrollTop = box.scrollHeight;
+      });
+
+      setTimeout(() => {
+        document.querySelectorAll(`[data-typing-token="${token}"]`).forEach((n) => n.remove());
+        pushChatMessage('ai', htmlContent);
+      }, delay);
+    }
+
+    function resetAssistantChat() {
+      const inlineBox = document.getElementById('inline-ai-messages');
+      const drawerBox = document.getElementById('drawer-ai-messages');
+      if (inlineBox) inlineBox.innerHTML = '';
+      if (drawerBox) drawerBox.innerHTML = '';
+      state.awaitingContact = false;
+
+      pushChatMessage(
+        'ai',
+        `Здравствуйте! Я <strong style="color: var(--gold);">KRONOS ESTATE AI</strong> — ассистент по загородным виллам, коттеджам и резиденциям <strong>KRONOS ESTATES</strong>.<br><br>Подскажу по участкам и лесному окружению, инженерным коммуникациям, рассрочке или ипотеке и запишу вас на приватный показ.`
+      );
+    }
+
+    function openAiPanel() {
+      const overlay = document.getElementById('ai-drawer-overlay');
+      if (!overlay) return;
+      overlay.style.display = 'flex';
+      const input = document.getElementById('drawer-ai-input');
+      if (input) setTimeout(() => input.focus(), 120);
+    }
+
+    function closeAiPanel() {
+      const overlay = document.getElementById('ai-drawer-overlay');
+      if (!overlay) return;
+      overlay.style.display = 'none';
+    }
+
+    function askAiAboutLot(lotId) {
+      const lot = getLotById(lotId);
+      state.selectedLotId = lot.id;
+      populateCalcSelect();
+      updatePurchaseCalc();
+      openAiPanel();
+
+      pushChatMessage('user', `Расскажите подробнее про ${lot.name} (${lot.id}, ${lot.area} м², участок ${lot.plot} соток)`);
+      replyAiWithTyping(
+        `Объект <strong style="color: var(--gold);">${lot.name}</strong> (${lot.id}) — это ${lot.summary.toLowerCase()}<br><br>` +
+          `• Дом: <strong>${lot.area} м²</strong>, спален: <strong>${lot.bedrooms}</strong>, терраса: <strong>${lot.terrace}</strong><br>` +
+          `• Участок: <strong>${lot.plot} соток</strong> с сохранением природного ландшафта<br>` +
+          `• Статус: <strong>${lot.readiness}</strong> • Цена: <strong style="color: var(--moon);">${formatPrice(lot.priceRub)}</strong><br><br>` +
+          `Хотите записаться на выездной просмотр или подобрать удобную программу оплаты?`
+      );
+    }
+
+    function transferCalcToAiAssistant() {
+      const lot = getLotById(state.selectedLotId);
+      openAiPanel();
+
+      const msg = `Передаю расчёт по объекту ${lot.name} (${lot.id}) — ${state.lead.planDisplay}, итоговая сумма ${formatPrice(state.finalPriceRub)}.`;
+      pushChatMessage('user', msg);
+      state.awaitingContact = true;
+      renderSalesLeadCard();
+
+      replyAiWithTyping(
+        `Зафиксировал расчёт в заявке для менеджера продаж:<br><br>` +
+          `• Объект: <strong style="color: var(--gold);">${lot.name} (${lot.id})</strong><br>` +
+          `• Формат оплаты: <strong>${escapeHtml(state.lead.planDisplay)}</strong><br>` +
+          `• Итог: <strong>${formatPrice(state.finalPriceRub)}</strong><br><br>` +
+          `Напишите ваше <strong>имя, телефон и удобный день просмотра</strong> — я обновлю карточку заявки и закреплю детали за менеджером.`
+      );
+    }
+
+    function askAiTopic(topic) {
+      if (topic === 'plot') {
+        pushChatMessage('user', 'Расскажите про участки и лесное окружение');
+        replyAiWithTyping(
+          `Участки в <strong>KRONOS ESTATES</strong> имеют площадь от <strong>9 до 45 соток</strong>. При застройке мы бережно сохраняем взрослые сосны и рельеф, а внутри посёлка проложены освещённые прогулочные маршруты и зоны тихого отдыха.`
+        );
+      } else if (topic === 'utilities') {
+        pushChatMessage('user', 'Какие коммуникации подключены к домам?');
+        replyAiWithTyping(
+          `Все дома и резиденции обеспечиваются полным комплектом центральных и автономных инженерных систем: <strong>магистральный газ, электроснабжение с выделенной мощностью, централизованное водоснабжение, очистные сооружения и высокоскоростной оптоволоконный интернет</strong>.`
+        );
+      } else if (topic === 'finance') {
+        pushChatMessage('user', 'Какие есть условия по рассрочке и ипотеке?');
+        replyAiWithTyping(
+          `Доступны <strong>ипотечные программы</strong> банков-партнёров, <strong>беспроцентная рассрочка 0%</strong> на этапах строительства и привилегия при полной оплате. Актуальный платёж по выбранному дому уже отображается в калькуляторе и заявке.`
+        );
+      } else if (topic === 'viewing') {
+        state.awaitingContact = true;
+        pushChatMessage('user', 'Хочу записаться на просмотр коттеджа');
+        replyAiWithTyping(
+          `Организуем индивидуальный просмотр посёлка и выбранных домов в удобное для вас время.<br><br>` +
+            `Напишите, пожалуйста, <strong>ваше имя, номер телефона и желаемое время просмотра</strong>.`
+        );
+      }
+    }
+
+    function handleAiSubmit(event, source) {
+      event.preventDefault();
+      const inputEl = document.getElementById(source === 'drawer' ? 'drawer-ai-input' : 'inline-ai-input');
+      if (!inputEl) return;
+      const text = inputEl.value.trim();
+      if (!text) return;
+      inputEl.value = '';
+
+      pushChatMessage('user', text);
+
+      const hasPhone = /(\+7|8|7|\+)?[\s\-]?\(?\d{3}\)?[\s\-]?\d{3}[\s\-]?\d{2}[\s\-]?\d{2}/.test(text);
+      const lower = text.toLowerCase();
+
+      if (hasPhone || state.awaitingContact || lower.includes('просмотр') || lower.includes('суббот') || lower.includes('завтра') || lower.includes('пятниц')) {
+        state.lead.clientContact = text;
+        if (lower.includes('завтра') || lower.includes('суббот') || lower.includes('пятниц') || lower.includes(':')) {
+          state.lead.visitSlot = text;
+        }
+        state.awaitingContact = false;
+        renderSalesLeadCard();
+        document.getElementById('ai-lead-badge').textContent = 'ЗАПОЛНЕНА';
+
+        replyAiWithTyping(
+          `Данные внесены в <strong style="color: var(--gold);">Заявку для менеджера продаж</strong>. Менеджер свяжется с вами для согласования точного времени визита и подготовки документов по объекту.`
+        );
+        return;
+      }
+
+      if (lower.includes('коммуникац') || lower.includes('газ') || lower.includes('свет') || lower.includes('вода')) {
+        askAiTopic('utilities');
+      } else if (lower.includes('участ') || lower.includes('лес') || lower.includes('сосны') || lower.includes('сот')) {
+        askAiTopic('plot');
+      } else if (lower.includes('рассроч') || lower.includes('ипотек') || lower.includes('цен')) {
+        askAiTopic('finance');
+      } else {
+        replyAiWithTyping(
+          `Принял ваш вопрос. Чтобы менеджер продаж подготовил точный подбор и презентацию под ваши задачи, оставьте, пожалуйста, <strong>ваше имя и телефон для связи</strong>.`
+        );
+        state.awaitingContact = true;
+      }
+    }
+
+    function copySalesLeadCard() {
+      const textToCopy = [
+        'KRONOS ESTATES — ЗАЯВКА ДЛЯ МЕНЕДЖЕРА ПРОДАЖ',
+        `Контакт: ${state.lead.clientContact}`,
+        `Объект: ${state.lead.lotTitle}`,
+        `Стоимость: ${state.lead.priceDisplay}`,
+        `Формат оплаты: ${state.lead.planDisplay}`,
+        `Просмотр: ${state.lead.visitSlot}`,
+      ].join('\n');
+
+      const label = document.getElementById('copy-sales-card-label');
+      const status = document.getElementById('sales-card-status');
+
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = textToCopy;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+
+        if (label) label.textContent = 'Скопировано ✓';
+        if (status) status.textContent = 'Заявка скопирована в буфер обмена.';
+        setTimeout(() => {
+          if (label) label.textContent = 'Копировать заявку';
+        }, 2000);
+      } catch (e) {
+        if (status) status.textContent = 'Выделите текст заявки вручную для копирования.';
+      }
+    }
+
+    function sendLeadToSalesManager() {
+      const status = document.getElementById('sales-card-status');
+      const badge = document.getElementById('ai-lead-badge');
+      if (badge) {
+        badge.textContent = 'ПЕРЕДАНО МЕНЕДЖЕРУ';
+        badge.style.background = 'rgba(212, 175, 106, 0.24)';
+        badge.style.color = 'var(--gold)';
+      }
+      if (status) {
+        status.textContent = 'Заявка передана менеджеру отдела продаж KRONOS ESTATES.';
+      }
+      pushChatMessage(
+        'ai',
+        `✅ Заявка с параметрами объекта и расчётом передана менеджеру продаж <strong>KRONOS ESTATES</strong>.`
+      );
+    }
+
+    // -----------------------------------------------------------------------
+    // 5. MOTION-ОТКЛИК (ПРОГРЕСС СКРОЛЛА, КУРСОР, МАГНИТНЫЕ КНОПКИ, REVEAL)
+    // -----------------------------------------------------------------------
+    function initMotionEffects() {
+      const progressBar = document.getElementById('scroll-progress-bar');
+      const glow = document.getElementById('cursor-glow');
+
+      window.addEventListener('scroll', () => {
+        const max = document.documentElement.scrollHeight - window.innerHeight;
+        const pct = max > 0 ? (window.scrollY / max) * 100 : 0;
+        if (progressBar) progressBar.style.width = `${pct}%`;
+      }, { passive: true });
+
+      let tx = window.innerWidth * 0.5;
+      let ty = window.innerHeight * 0.4;
+      let cx = tx;
+      let cy = ty;
+
+      window.addEventListener('mousemove', (e) => {
+        tx = e.clientX;
+        ty = e.clientY;
+      }, { passive: true });
+
+      function followCursor() {
+        if (glow) {
+          cx += (tx - cx) * 0.12;
+          cy += (ty - cy) * 0.12;
+          glow.style.transform = `translate3d(${cx - 200}px, ${cy - 200}px, 0)`;
+        }
+        requestAnimationFrame(followCursor);
+      }
+      followCursor();
+
+      document.querySelectorAll('.magnetic-btn').forEach((btn) => {
+        btn.addEventListener('mousemove', (e) => {
+          const rect = btn.getBoundingClientRect();
+          const dx = (e.clientX - (rect.left + rect.width / 2)) * 0.14;
+          const dy = (e.clientY - (rect.top + rect.height / 2)) * 0.18;
+          btn.style.transform = `translate3d(${dx}px, ${dy}px, 0)`;
+        });
+        btn.addEventListener('mouseleave', () => {
+          btn.style.transform = 'translate3d(0, 0, 0)';
+        });
+      });
+
+      const io = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('is-visible');
+              io.unobserve(entry.target);
             }
+          });
+        },
+        { threshold: 0.1 }
+      );
+      document.querySelectorAll('.reveal-section').forEach((el) => io.observe(el));
+    }
 
-            checkoutSec.style.display = 'block';
-            container.innerHTML = '';
-            let total = 0;
+    window.addEventListener('DOMContentLoaded', () => {
+      initHeroEstatesCanvas();
+      initMotionEffects();
+      initFormatTabs();
+      initCatalogFilters();
+      renderCatalogGrid();
+      populateCalcSelect();
+      updatePurchaseCalc();
+      resetAssistantChat();
+      renderSalesLeadCard();
 
-            cart.forEach(item => {
-                const itemTotal = item.price * item.quantity;
-                total += itemTotal;
-                
-                const div = document.createElement('div');
-                div.className = 'cart-item';
-                div.innerHTML = `
-                    <div class="cart-item-info">
-                        <h4>${item.name}</h4>
-                        <p>${item.price.toLocaleString()} ₽ × ${item.quantity} смен(ы)</p>
-                    </div>
-                    <div class="cart-item-controls">
-                        <strong>${itemTotal.toLocaleString()} ₽</strong>
-                        <button class="remove-btn" onclick="removeFromCart(${item.id})"><i class="fa-solid fa-trash"></i></button>
-                    </div>
-                `;
-                container.appendChild(div);
-            });
-
-            document.getElementById('cartTotal').innerText = `Итого: ${total.toLocaleString()} ₽`;
-        }
-
-        function toggleModal(open) {
-            const modal = document.getElementById('cartModal');
-            if (open) {
-                modal.classList.add('open');
-            } else {
-                modal.classList.remove('open');
-            }
-        }
-
-        function handleOverlayClick(event) {
-            if (event.target === event.currentTarget) {
-                toggleModal(false);
-            }
-        }
-
-        function submitOrder(event) {
-            event.preventDefault();
-            const name = document.getElementById('clientName').value;
-            const phone = document.getElementById('clientPhone').value;
-            const address = document.getElementById('clientAddress').value;
-
-            alert(`Спасибо, ${name}! Ваша заявка успешно оформлена.\nМенеджер свяжется с вами по номеру ${phone} для подтверждения доставки на объект: ${address}.`);
-            
-            cart = [];
-            updateCartUI();
-            toggleModal(false);
-            event.target.reset();
-        }
-
-        // Инициализация при загрузке
-        renderCatalog(machinery);
-    </script>
+      const overlay = document.getElementById('ai-drawer-overlay');
+      if (overlay) {
+        overlay.addEventListener('click', (e) => {
+          if (e.target === overlay) closeAiPanel();
+        });
+      }
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeAiPanel();
+      });
+    });
+  </script>
 </body>
 </html>
+```
